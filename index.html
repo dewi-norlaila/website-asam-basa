@@ -1,0 +1,2023 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>pHero — Kimia Asam Basa</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --acid:#ff4444; --neutral:#00c9e8; --base:#7c3aed;
+  --guru:#f59e0b; --success:#22c55e; --warn:#ffd600;
+  --bg:#07090f; --bg2:#0d1221; --bg3:#111827;
+  --surface:#131d2e; --surface2:#1a2540; --surface3:#1e2d3f;
+  --text:#e2e8f5; --text2:#8899b4; --text3:#556070;
+  --border:#1e2d42; --border2:#263345;
+  --nav-bg:rgba(7,9,15,0.92);
+  --shadow:0 8px 32px rgba(0,0,0,0.5);
+  --card-shadow:0 4px 24px rgba(0,0,0,0.4);
+}
+[data-theme="light"] {
+  --bg:#f0f4fc; --bg2:#e6edf8; --bg3:#dce5f5;
+  --surface:#ffffff; --surface2:#f5f8ff; --surface3:#edf2fc;
+  --text:#1a2340; --text3:#99aabb;
+  --border:#d0daea; --border2:#c0cedd;
+  --nav-bg:rgba(240,244,252,0.95);
+  --shadow:0 8px 32px rgba(100,140,200,0.15);
+  --card-shadow:0 4px 24px rgba(100,140,200,0.12);
+  --text2:#556788;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;overflow-y:auto;}
+body{background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;line-height:1.6;overflow-x:hidden;min-height:100vh;transition:background .3s,color .3s;}
+::selection{background:rgba(0,201,232,0.25);color:var(--neutral);}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+#bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+.container{max-width:1200px;margin:0 auto;padding:0 28px;position:relative;z-index:1;}
+section{padding:96px 0;position:relative;z-index:1;}
+
+/* LOGIN */
+#login-screen{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;padding:24px;overflow-y:auto;background:var(--bg);}
+#login-screen::before{content:'';position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse 80% 80% at 20% 20%,rgba(255,68,68,0.08),transparent),radial-gradient(ellipse 60% 60% at 80% 80%,rgba(124,58,237,0.1),transparent);}
+.login-wrap{width:100%;max-width:480px;animation:slideUp .5s cubic-bezier(.34,1.3,.64,1);}
+.login-logo{font-family:'Syne',sans-serif;font-size:40px;font-weight:800;text-align:center;margin-bottom:6px;letter-spacing:-2px;background:linear-gradient(135deg,var(--acid),var(--neutral),var(--base));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.login-subtitle{text-align:center;color:var(--text2);font-size:13px;margin-bottom:36px;font-family:'Space Mono',monospace;letter-spacing:1px;}
+.role-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:28px;}
+.role-card{background:var(--surface);border:2px solid var(--border);border-radius:20px;padding:28px 18px;text-align:center;cursor:pointer;transition:all .3s;position:relative;overflow:hidden;}
+.role-card::after{content:'';position:absolute;inset:0;opacity:0;transition:opacity .3s;border-radius:18px;}
+.role-card.r-guru::after{background:radial-gradient(circle at 50% 0%,rgba(245,158,11,0.12),transparent 70%);}
+.role-card.r-siswa::after{background:radial-gradient(circle at 50% 0%,rgba(0,201,232,0.12),transparent 70%);}
+.role-card:hover{transform:translateY(-4px);box-shadow:var(--card-shadow);}
+.role-card:hover::after{opacity:1;}
+.role-card.sel-guru{border-color:var(--guru);box-shadow:0 0 0 4px rgba(245,158,11,0.12);}
+.role-card.sel-siswa{border-color:var(--neutral);box-shadow:0 0 0 4px rgba(0,201,232,0.12);}
+.role-icon{font-size:42px;margin-bottom:12px;display:block;}
+.role-name{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;margin-bottom:4px;}
+.role-desc{font-size:11px;color:var(--text2);line-height:1.5;}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:28px;}
+.login-card h3{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;margin-bottom:20px;display:flex;align-items:center;gap:8px;}
+.fg{margin-bottom:14px;}
+.fg label{display:block;font-size:11px;color:var(--text2);margin-bottom:6px;font-family:'Space Mono',monospace;letter-spacing:1.5px;text-transform:uppercase;}
+.fc{width:100%;background:var(--bg3);border:1.5px solid var(--border);color:var(--text);padding:11px 14px;border-radius:10px;font-size:14px;transition:all .2s;outline:none;font-family:'Plus Jakarta Sans',sans-serif;}
+.fc:focus{border-color:var(--neutral);box-shadow:0 0 0 3px rgba(0,201,232,0.1);}
+.fc option{background:var(--surface);}
+.avatar-grid{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;}
+.av-opt{width:42px;height:42px;border-radius:10px;background:var(--bg3);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;transition:all .2s;}
+.av-opt:hover,.av-opt.sel{border-color:var(--neutral);background:rgba(0,201,232,0.1);transform:scale(1.12);}
+.nick-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.nick-chip{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:4px 10px;font-size:11px;font-family:'Space Mono',monospace;cursor:pointer;color:var(--text2);transition:all .2s;}
+.nick-chip:hover{border-color:var(--neutral);color:var(--neutral);}
+.anon-note{background:rgba(0,201,232,0.06);border:1px solid rgba(0,201,232,0.15);border-radius:10px;padding:12px 14px;font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.6;}
+.btn-login{width:100%;padding:13px;border-radius:12px;border:none;font-size:15px;font-weight:700;cursor:pointer;transition:all .3s;font-family:'Syne',sans-serif;letter-spacing:.5px;margin-top:6px;}
+.btn-guru-login{background:linear-gradient(135deg,#f59e0b,#e67e00);color:#fff;}
+.btn-guru-login:hover{box-shadow:0 8px 28px rgba(245,158,11,0.4);transform:translateY(-2px);}
+.btn-siswa-login{background:linear-gradient(135deg,var(--neutral),var(--base));color:#fff;}
+.btn-siswa-login:hover{box-shadow:0 8px 28px rgba(0,201,232,0.35);transform:translateY(-2px);}
+.login-back{font-size:12px;color:var(--text2);text-align:center;margin-top:12px;cursor:pointer;font-family:'Space Mono',monospace;transition:color .2s;}
+.login-back:hover{color:var(--neutral);}
+.pass-hint{font-size:11px;color:var(--guru);margin-top:4px;font-family:'Space Mono',monospace;}
+
+/* NAV */
+#main-nav{position:fixed;top:0;left:0;right:0;z-index:100;background:var(--nav-bg);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);padding:0 28px;display:none;transition:background .3s;}
+#main-nav.vis{display:block;}
+.nav-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:62px;}
+.logo{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:-1px;cursor:pointer;background:linear-gradient(135deg,var(--acid),var(--neutral),var(--base));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.nav-links{display:flex;gap:2px;}
+.nav-links a{color:var(--text2);text-decoration:none;font-size:13px;font-weight:600;padding:6px 11px;border-radius:7px;transition:all .2s;white-space:nowrap;}
+.nav-links a:hover,.nav-links a.active-link{color:var(--text);background:var(--surface2);}
+.nav-right{display:flex;align-items:center;gap:8px;}
+.theme-btn{width:38px;height:38px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);color:var(--text2);font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.theme-btn:hover{border-color:var(--neutral);color:var(--neutral);}
+.xp-chip{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:5px 12px;display:flex;align-items:center;gap:6px;font-family:'Space Mono',monospace;font-size:11px;color:var(--text2);}
+.xp-dot{width:7px;height:7px;border-radius:50%;background:var(--neutral);box-shadow:0 0 6px var(--neutral);}
+.user-chip{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:5px 12px 5px 6px;cursor:pointer;transition:all .2s;}
+.user-chip:hover{border-color:var(--neutral);}
+.u-av{width:26px;height:26px;border-radius:7px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:14px;}
+.u-name{font-size:13px;font-weight:600;}
+.mode-tag{font-size:10px;padding:2px 7px;border-radius:4px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.m-guru{background:rgba(245,158,11,.15);color:var(--guru);border:1px solid rgba(245,158,11,.2);}
+.m-siswa{background:rgba(0,201,232,.1);color:var(--neutral);border:1px solid rgba(0,201,232,.15);}
+.guru-banner{position:fixed;top:62px;left:0;right:0;z-index:99;background:linear-gradient(90deg,rgba(245,158,11,.1),rgba(217,119,6,.07));border-bottom:1px solid rgba(245,158,11,.2);padding:8px 28px;text-align:center;font-family:'Space Mono',monospace;font-size:11px;color:var(--guru);display:none;letter-spacing:1px;}
+.guru-banner.vis{display:block;}
+.prof-drop{position:fixed;top:74px;right:28px;z-index:150;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;width:260px;box-shadow:var(--shadow);display:none;animation:slideUp .2s ease;}
+.prof-drop.open{display:block;}
+.prof-head{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+.prof-av{width:52px;height:52px;border-radius:14px;background:var(--bg3);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:26px;}
+.prof-nm{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;}
+.prof-rl{font-size:11px;color:var(--text2);font-family:'Space Mono',monospace;margin-top:2px;}
+.prof-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.prof-stat{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;}
+.prof-val{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--neutral);}
+.prof-lbl{font-size:10px;color:var(--text2);margin-top:1px;}
+.btn-out{width:100%;padding:9px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:13px;cursor:pointer;transition:all .2s;}
+.btn-out:hover{border-color:var(--acid);color:var(--acid);}
+/* Nav guide — posisi kiri bawah agar tidak tertutup FAB */
+.nav-guide{position:fixed;bottom:24px;left:24px;z-index:201;width:320px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px;box-shadow:var(--shadow);display:none;animation:slideUp .3s ease;}
+.nav-guide.open{display:block;}
+.ng-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;}
+.ng-close{width:28px;height:28px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--text2);transition:all .2s;flex-shrink:0;}
+.ng-close:hover{border-color:var(--acid);color:var(--acid);}
+.ng-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
+.ng-item:last-child{border:none;padding-bottom:0;}
+.ng-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.ng-text b{display:block;font-size:13px;font-weight:700;margin-bottom:2px;}
+.ng-text span{font-size:11px;color:var(--text2);line-height:1.4;}
+/* FAB — kanan bawah, z-index lebih rendah dari nav-guide */
+.help-fab{position:fixed;bottom:24px;right:24px;z-index:199;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--neutral),var(--base));border:none;color:white;font-size:22px;cursor:pointer;box-shadow:0 4px 20px rgba(0,201,232,0.4);transition:all .3s;display:none;align-items:center;justify-content:center;}
+.help-fab.vis{display:flex;}
+.help-fab:hover{transform:scale(1.1);box-shadow:0 6px 28px rgba(0,201,232,0.5);}
+
+/* HERO */
+#hero{min-height:100vh;display:flex;align-items:center;padding-top:62px;}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--neutral);border:1px solid rgba(0,201,232,0.25);border-radius:20px;padding:5px 14px;margin-bottom:22px;background:rgba(0,201,232,0.06);}
+.hero-title{font-family:'Syne',sans-serif;font-size:clamp(44px,5.5vw,76px);font-weight:800;line-height:.98;letter-spacing:-3px;margin-bottom:20px;}
+.hero-title span{display:block;}
+.grad{background:linear-gradient(135deg,var(--acid) 0%,var(--neutral) 50%,var(--base) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero-desc{color:var(--text2);font-size:16px;margin-bottom:32px;max-width:420px;line-height:1.7;}
+.btn-row{display:flex;gap:12px;flex-wrap:wrap;}
+.btn-p{background:linear-gradient(135deg,var(--acid),var(--base));color:#fff;border:none;padding:13px 26px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;transition:all .3s;text-decoration:none;display:inline-block;letter-spacing:.3px;}
+.btn-p:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(255,68,68,.3);}
+.btn-o{background:transparent;color:var(--text);border:1.5px solid var(--border);padding:13px 26px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:all .3s;text-decoration:none;display:inline-block;}
+.btn-o:hover{border-color:var(--neutral);color:var(--neutral);}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-top:48px;}
+.stat-box{background:var(--surface);padding:22px 18px;text-align:center;}
+.stat-n{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;background:linear-gradient(135deg,var(--neutral),var(--base));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.stat-l{font-size:12px;color:var(--text2);margin-top:3px;}
+.hero-vis{position:relative;}
+.mol-wrap{width:100%;aspect-ratio:1;max-width:360px;margin:0 auto;animation:float 4s ease-in-out infinite;}
+#mol-canvas{width:100%;height:100%;border-radius:50%;}
+.ph-hero-bar{margin-top:20px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;}
+.ph-bar-mini{height:12px;border-radius:6px;background:linear-gradient(90deg,#ff1744,#ff6d00,#ffd600,#76ff03,#00e5ff,#2979ff,#651fff,#d500f9);position:relative;margin-bottom:10px;cursor:pointer;}
+.ph-ind{position:absolute;top:-4px;width:2px;height:20px;background:var(--text);border-radius:2px;transform:translateX(-50%);transition:left .3s;pointer-events:none;box-shadow:0 0 8px var(--text);}
+.ph-bar-labels{display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:9px;color:var(--text2);}
+.sec-tag{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--neutral);margin-bottom:10px;}
+.sec-title{font-family:'Syne',sans-serif;font-size:clamp(28px,3.5vw,44px);font-weight:800;letter-spacing:-2px;margin-bottom:14px;}
+.sec-desc{color:var(--text2);max-width:540px;font-size:15px;line-height:1.7;}
+
+/* MODULES */
+#modul{background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);}
+.modules-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;margin-top:40px;}
+.mod-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:24px;cursor:pointer;transition:all .3s;position:relative;overflow:hidden;}
+.mod-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--cc,var(--neutral));}
+.mod-card:hover{transform:translateY(-5px);border-color:var(--cc,var(--neutral));box-shadow:0 16px 48px rgba(0,0,0,.2);}
+.mod-num{font-family:'Space Mono',monospace;font-size:10px;color:var(--text2);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+.mod-ico{font-size:32px;margin-bottom:12px;}
+.mod-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin-bottom:6px;}
+.mod-desc{font-size:13px;color:var(--text2);margin-bottom:16px;line-height:1.6;}
+.mod-prog{background:var(--border);border-radius:3px;height:3px;overflow:hidden;}
+.mod-prog-fill{height:100%;border-radius:3px;background:var(--cc,var(--neutral));transition:width 1s;}
+.mod-meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px;}
+.mod-xp{font-family:'Space Mono',monospace;font-size:10px;color:var(--text2);}
+.diff{font-size:9px;padding:2px 7px;border-radius:4px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.d-easy{background:rgba(34,197,94,.15);color:#22c55e;}
+.d-med{background:rgba(255,214,0,.15);color:#ffd600;}
+.d-hard{background:rgba(255,68,68,.15);color:#ff4444;}
+.guru-mod-stat{margin-top:10px;font-size:11px;color:var(--guru);font-family:'Space Mono',monospace;display:none;}
+body.gmode .guru-mod-stat{display:block;}
+/* Guru add module card */
+.mod-card-add{background:var(--surface);border:2px dashed var(--border);border-radius:18px;padding:24px;cursor:pointer;transition:all .3s;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:200px;gap:12px;}
+.mod-card-add:hover{border-color:var(--guru);background:rgba(245,158,11,0.04);}
+.mod-card-add .add-icon{font-size:36px;opacity:.6;}
+.mod-card-add .add-txt{font-size:13px;color:var(--text2);font-weight:600;}
+body:not(.gmode) .mod-card-add{display:none;}
+
+/* PH SCALE */
+.big-ph-wrap{margin-top:40px;}
+.big-ph-bar{height:56px;border-radius:14px;background:linear-gradient(90deg,#ff1744,#ff6d00,#ffab00,#ffd600,#c6ff00,#76ff03,#00e5ff,#00bcd4,#2979ff,#651fff,#d500f9);position:relative;cursor:crosshair;margin-bottom:20px;box-shadow:0 0 40px rgba(0,201,232,.12);}
+.big-ph-ptr{position:absolute;top:-10px;width:3px;height:76px;background:var(--text);border-radius:3px;transform:translateX(-50%);transition:left .08s;pointer-events:none;box-shadow:0 0 10px var(--text);}
+.big-ph-labels{display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:10px;color:var(--text2);}
+.ph-info{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:24px;display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;transition:all .35s;margin-top:20px;}
+.ph-num{font-family:'Syne',sans-serif;font-size:64px;font-weight:800;line-height:1;width:100px;text-align:center;transition:color .3s;}
+.ph-info-r h3{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:6px;}
+.ph-info-r p{color:var(--text2);font-size:14px;margin-bottom:10px;}
+.ph-tags{display:flex;flex-wrap:wrap;gap:7px;}
+.ph-tag{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;}
+
+/* SIMULATOR */
+#simulator{background:linear-gradient(180deg,var(--bg2) 0%,var(--bg) 100%);}
+.tabs{display:flex;gap:8px;margin-bottom:28px;flex-wrap:wrap;}
+.tab{padding:9px 18px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;background:var(--surface);border:1.5px solid var(--border);color:var(--text2);}
+.tab.act{background:linear-gradient(135deg,var(--acid),var(--base));border-color:transparent;color:#fff;}
+.panel{display:none;}
+.panel.act{display:block;}
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.card{background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:24px;}
+.card h3{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;margin-bottom:18px;}
+.calc-res{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:18px;margin-top:14px;display:none;}
+.calc-res.show{display:block;animation:fadeIn .3s;}
+.res-ph{font-family:'Syne',sans-serif;font-size:44px;font-weight:800;text-align:center;margin-bottom:10px;}
+.res-steps{font-family:'Space Mono',monospace;font-size:11px;color:var(--text2);line-height:2;}
+.res-step{border-left:2px solid var(--border);padding-left:10px;margin-bottom:6px;}
+.titr-wrap{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;}
+.titr-stat{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:14px;margin-top:14px;font-family:'Space Mono',monospace;font-size:12px;}
+.t-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);}
+.t-row:last-child{border:none;}
+.t-val{color:var(--neutral);}
+.fbox{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:16px;margin:14px 0;font-family:'Space Mono',monospace;font-size:12px;color:var(--neutral);text-align:center;line-height:2;}
+.ibox{background:rgba(0,201,232,.05);border:1px solid rgba(0,201,232,.15);border-radius:10px;padding:14px;font-size:13px;color:var(--text2);}
+
+/* QUIZ */
+.quiz-wrap{max-width:680px;margin:40px auto 0;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:36px;position:relative;}
+.q-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:16px;}
+.q-prog{background:var(--border);height:3px;border-radius:3px;flex:1;overflow:hidden;}
+.q-prog-fill{height:100%;background:linear-gradient(90deg,var(--acid),var(--base));border-radius:3px;transition:width .5s;}
+.q-num{font-family:'Space Mono',monospace;font-size:11px;color:var(--text2);white-space:nowrap;}
+.q-sc{font-family:'Space Mono',monospace;font-size:12px;color:var(--neutral);}
+.q-q{font-size:18px;font-weight:600;margin-bottom:24px;line-height:1.55;}
+.q-opts{display:grid;gap:10px;}
+.q-opt{background:var(--surface2);border:2px solid var(--border);border-radius:12px;padding:14px 18px;cursor:pointer;transition:all .2s;font-size:14px;text-align:left;display:flex;align-items:center;gap:12px;}
+.q-opt:hover:not([disabled]){border-color:var(--neutral);color:var(--neutral);}
+.q-opt.ok{border-color:#22c55e;background:rgba(34,197,94,.08);color:#22c55e;}
+.q-opt.no{border-color:var(--acid);background:rgba(255,68,68,.08);color:var(--acid);}
+.opt-l{width:26px;height:26px;border-radius:6px;background:var(--border);display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;flex-shrink:0;}
+.q-exp{margin-top:14px;padding:14px;background:var(--bg3);border-radius:10px;border-left:3px solid var(--neutral);font-size:13px;color:var(--text2);display:none;}
+.q-exp.show{display:block;animation:fadeIn .3s;}
+.q-next{margin-top:20px;width:100%;background:linear-gradient(135deg,var(--acid),var(--base));color:#fff;border:none;padding:13px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;display:none;}
+.q-next.show{display:block;}
+.q-fin{text-align:center;padding:16px 0;}
+.fin-sc{font-family:'Syne',sans-serif;font-size:68px;font-weight:800;background:linear-gradient(135deg,var(--neutral),var(--base));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+
+/* GAMIFIKASI */
+#gamifikasi{background:linear-gradient(180deg,var(--bg),var(--bg2));}
+.gami-grid{display:grid;grid-template-columns:1fr 2fr;gap:28px;margin-top:40px;}
+.lv-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:28px;text-align:center;}
+.lv-av{width:88px;height:88px;border-radius:50%;margin:0 auto 18px;background:linear-gradient(135deg,var(--acid),var(--base));display:flex;align-items:center;justify-content:center;font-size:44px;box-shadow:0 0 40px rgba(124,58,237,.3);}
+.lv-name{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:3px;}
+.lv-sub{color:var(--text2);font-size:13px;margin-bottom:18px;}
+.xp-bar-full{background:var(--border);border-radius:6px;height:7px;overflow:hidden;margin-bottom:7px;}
+.xp-bar-fill{height:100%;background:linear-gradient(90deg,var(--acid),var(--base));border-radius:6px;transition:width 1s;}
+.xp-lbls{display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:10px;color:var(--text2);}
+.badges-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;}
+.badge-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;align-items:center;gap:14px;transition:all .3s;}
+.badge-card.unlocked{border-color:var(--neutral);box-shadow:0 0 20px rgba(0,201,232,.12);}
+.badge-card.locked{opacity:.35;filter:grayscale(1);}
+.b-icon{font-size:32px;flex-shrink:0;}
+.b-name{font-weight:700;font-size:13px;margin-bottom:1px;}
+.b-desc{font-size:11px;color:var(--text2);}
+
+/* GURU DASHBOARD */
+#guru-dash{display:none;}
+body.gmode #guru-dash{display:block;}
+body.gmode #gamifikasi{display:none;}
+.dash-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px;margin-bottom:24px;}
+.ds{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;text-align:center;}
+.ds-n{font-family:'Syne',sans-serif;font-size:36px;font-weight:800;}
+.ds-l{font-size:12px;color:var(--text2);margin-top:3px;}
+.action-bar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+.btn-guru{background:linear-gradient(135deg,#f59e0b,#e67e00);color:#fff;border:none;padding:9px 18px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-guru:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(245,158,11,.3);}
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:20px;}
+.tw-header{padding:18px 22px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);}
+.tw-header h3{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;}
+.stu-table{width:100%;border-collapse:collapse;}
+.stu-table th{text-align:left;padding:10px 16px;font-family:'Space Mono',monospace;font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--border);}
+.stu-table td{padding:12px 16px;border-bottom:1px solid var(--border);font-size:13px;}
+.stu-table tr:last-child td{border:none;}
+.stu-table tr:hover td{background:var(--bg3);}
+.sc-pill{padding:3px 10px;border-radius:20px;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;}
+.sc-hi{background:rgba(34,197,94,.15);color:#22c55e;}
+.sc-md{background:rgba(255,214,0,.15);color:#ffd600;}
+.sc-lo{background:rgba(255,68,68,.15);color:#ff4444;}
+.qz-mgr{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;}
+.qz-mgr h3{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;margin-bottom:16px;}
+.qm-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);}
+.qm-item:last-child{border:none;}
+.qm-q{font-size:13px;flex:1;margin-right:14px;color:var(--text2);}
+
+/* MODAL */
+.modal-ov{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:24px;}
+.modal-ov.open{display:flex;animation:fadeIn .2s;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:36px;max-width:700px;width:100%;max-height:80vh;overflow-y:auto;animation:slideUp .3s;}
+.modal-h{display:flex;justify-content:space-between;align-items:start;margin-bottom:22px;}
+.modal-title{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;}
+.modal-x{width:34px;height:34px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.modal-body{color:var(--text2);line-height:1.8;}
+.modal-body h4{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--text);margin:20px 0 10px;}
+.modal-body p{margin-bottom:14px;}
+.fbox-m{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:16px;margin:12px 0;font-family:'Space Mono',monospace;font-size:12px;color:var(--neutral);text-align:center;line-height:2;}
+.ibox-m{background:rgba(0,201,232,.05);border:1px solid rgba(0,201,232,.15);border-radius:10px;padding:12px;font-size:13px;color:var(--text2);margin:10px 0;}
+
+/* GURU ADD MATERIAL MODAL */
+.add-mat-modal{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:36px;max-width:620px;width:100%;max-height:88vh;overflow-y:auto;animation:slideUp .3s;}
+.mat-form-section{margin-bottom:20px;}
+.mat-form-section label{display:block;font-size:11px;color:var(--text2);margin-bottom:6px;font-family:'Space Mono',monospace;letter-spacing:1.5px;text-transform:uppercase;}
+.mat-textarea{width:100%;background:var(--bg3);border:1.5px solid var(--border);color:var(--text);padding:12px 14px;border-radius:10px;font-size:13px;resize:vertical;min-height:80px;outline:none;font-family:'Plus Jakarta Sans',sans-serif;line-height:1.6;}
+.mat-textarea:focus{border-color:var(--neutral);}
+.color-picks{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;}
+.cpick{width:32px;height:32px;border-radius:8px;cursor:pointer;border:2px solid transparent;transition:all .2s;}
+.cpick.sel,.cpick:hover{transform:scale(1.15);border-color:white;}
+.diff-picks{display:flex;gap:8px;margin-top:6px;}
+.dpick{padding:5px 14px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid var(--border);color:var(--text2);transition:all .2s;}
+.dpick.sel-easy{background:rgba(34,197,94,.2);border-color:#22c55e;color:#22c55e;}
+.dpick.sel-med{background:rgba(255,214,0,.2);border-color:#ffd600;color:#ffd600;}
+.dpick.sel-hard{background:rgba(255,68,68,.2);border-color:#ff4444;color:#ff4444;}
+/* Link list in modal body */
+.modal-links{margin-top:12px;}
+.modal-link-item{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:9px;margin-bottom:8px;text-decoration:none;color:var(--neutral);font-size:13px;transition:all .2s;}
+.modal-link-item:hover{border-color:var(--neutral);background:rgba(0,201,232,0.06);}
+.modal-link-item .link-icon{font-size:16px;flex-shrink:0;}
+.modal-link-item .link-url{font-family:'Space Mono',monospace;font-size:10px;color:var(--text2);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:340px;}
+.link-entry-row{display:flex;gap:8px;margin-bottom:8px;}
+.link-entry-row .fc{flex:1;}
+.btn-add-link{background:var(--surface2);border:1px solid var(--border);color:var(--text2);padding:10px 16px;border-radius:9px;font-size:13px;cursor:pointer;white-space:nowrap;transition:all .2s;}
+.btn-add-link:hover{border-color:var(--neutral);color:var(--neutral);}
+.link-list-edit{margin-top:8px;}
+.link-edit-item{display:flex;align-items:center;gap:8px;padding:8px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;margin-bottom:6px;font-size:12px;}
+.link-edit-item .le-title{flex:1;color:var(--text);}
+.link-edit-item .le-url{color:var(--text2);font-family:'Space Mono',monospace;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px;}
+.btn-rm-link{background:rgba(255,68,68,.1);border:1px solid rgba(255,68,68,.2);color:#ff4444;padding:3px 8px;border-radius:6px;font-size:11px;cursor:pointer;flex-shrink:0;}
+
+/* TOAST */
+.toast{position:fixed;bottom:90px;right:24px;z-index:400;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 18px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);max-width:300px;transform:translateY(120px);opacity:0;pointer-events:none;transition:all .4s cubic-bezier(.34,1.56,.64,1);}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast-ic{font-size:24px;flex-shrink:0;}
+.toast-title{font-weight:700;font-size:13px;margin-bottom:1px;}
+.toast-msg{font-size:11px;color:var(--text2);}
+footer{border-top:1px solid var(--border);padding:36px 28px;text-align:center;color:var(--text2);font-size:13px;position:relative;z-index:1;}
+
+/* PERPUSTAKAAN */
+#perpustakaan{background:linear-gradient(180deg,var(--bg2) 0%,var(--bg) 100%);}
+body.gmode #perpustakaan{display:block;}
+.perpus-toolbar{display:flex;gap:12px;align-items:center;margin-top:28px;flex-wrap:wrap;}
+.perpus-search-wrap{display:flex;align-items:center;gap:10px;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:10px 16px;flex:1;min-width:200px;transition:border-color .2s;}
+.perpus-search-wrap:focus-within{border-color:var(--neutral);}
+.perpus-search{background:transparent;border:none;outline:none;color:var(--text);font-size:14px;flex:1;font-family:'Plus Jakarta Sans',sans-serif;}
+.perpus-filters{display:flex;gap:7px;flex-wrap:wrap;}
+.pf-btn{padding:7px 14px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid var(--border);background:var(--surface);color:var(--text2);transition:all .2s;font-family:'Space Mono',monospace;}
+.pf-btn:hover{border-color:var(--neutral);color:var(--neutral);}
+.pf-btn.act{border-color:var(--neutral);background:rgba(0,201,232,.1);color:var(--neutral);}
+.perpus-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:24px;}
+.perpus-empty{text-align:center;padding:60px 20px;color:var(--text2);}
+.pb-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;overflow:hidden;cursor:pointer;transition:all .3s;position:relative;display:flex;flex-direction:column;}
+.pb-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--pbc,var(--neutral));}
+.pb-card:hover{transform:translateY(-4px);border-color:var(--pbc,var(--neutral));box-shadow:0 12px 40px rgba(0,0,0,.2);}
+.pb-card-thumb{width:100%;height:130px;object-fit:cover;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:44px;flex-shrink:0;}
+.pb-card-thumb img{width:100%;height:100%;object-fit:cover;}
+.pb-card-body{padding:18px;flex:1;display:flex;flex-direction:column;}
+.pb-type-badge{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-family:'Space Mono',monospace;font-weight:700;padding:3px 9px;border-radius:20px;margin-bottom:10px;background:var(--surface2);border:1px solid var(--border);color:var(--text2);}
+.pb-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;margin-bottom:6px;line-height:1.3;}
+.pb-desc{font-size:12px;color:var(--text2);line-height:1.6;flex:1;margin-bottom:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.pb-footer{display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--border);}
+.pb-kategori{font-size:10px;font-family:'Space Mono',monospace;color:var(--text2);}
+.pb-kelas-tag{font-size:10px;padding:2px 8px;border-radius:4px;background:var(--surface2);border:1px solid var(--border);font-family:'Space Mono',monospace;color:var(--text2);}
+.pb-guru-actions{display:flex;gap:6px;margin-top:10px;}
+.pb-guru-actions button{flex:1;padding:6px 0;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;transition:all .2s;}
+.pb-btn-edit{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.2);color:var(--guru);}
+.pb-btn-del{background:rgba(255,68,68,.08);border:1px solid rgba(255,68,68,.18);color:#ff4444;}
+/* Perpus read modal */
+#pr-body h4{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--text);margin:16px 0 8px;}
+#pr-body p{margin-bottom:12px;font-size:14px;}
+#pr-body .yt-frame{width:100%;aspect-ratio:16/9;border-radius:12px;border:none;margin:12px 0;}
+#pr-body .soal-item{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:10px;}
+#pr-body .soal-item .soal-q{font-weight:700;font-size:14px;margin-bottom:8px;}
+#pr-body .soal-item .soal-opts{display:grid;gap:6px;}
+#pr-body .soal-item .soal-opt{background:var(--surface2);border:1.5px solid var(--border);border-radius:8px;padding:8px 12px;font-size:13px;cursor:pointer;transition:all .2s;text-align:left;}
+#pr-body .soal-item .soal-opt:hover{border-color:var(--neutral);}
+#pr-body .soal-item .soal-opt.correct{border-color:#22c55e;background:rgba(34,197,94,.1);color:#22c55e;}
+#pr-body .soal-item .soal-opt.wrong{border-color:var(--acid);background:rgba(255,68,68,.08);}
+
+/* RPP Modal */
+.rpp-modal{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:36px;max-width:780px;width:100%;max-height:90vh;overflow-y:auto;animation:slideUp .3s;}
+.rpp-tabs{display:flex;gap:6px;margin-bottom:24px;flex-wrap:wrap;background:var(--bg3);padding:5px;border-radius:12px;border:1px solid var(--border);}
+.rpp-tab{padding:8px 15px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;background:transparent;border:none;color:var(--text2);font-family:'Space Mono',monospace;}
+.rpp-tab.act{background:linear-gradient(135deg,var(--guru),#e67e00);color:#fff;box-shadow:0 2px 8px rgba(245,158,11,.3);}
+.rpp-panel{display:none;}
+.rpp-panel.act{display:block;animation:fadeIn .25s;}
+.rpp-section{margin-bottom:20px;}
+.rpp-section label{display:block;font-size:11px;color:var(--text2);margin-bottom:7px;font-family:'Space Mono',monospace;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;}
+.rpp-section .fc{background:var(--bg3);}
+.rpp-ta{width:100%;background:var(--bg3);border:1.5px solid var(--border);color:var(--text);padding:12px 14px;border-radius:10px;font-size:13px;resize:vertical;outline:none;font-family:'Plus Jakarta Sans',sans-serif;line-height:1.7;transition:border-color .2s;}
+.rpp-ta:focus{border-color:var(--guru);}
+.rpp-2col{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.rpp-preview-box{background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:24px;margin-top:4px;}
+.rpp-preview-box h2{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:4px;color:var(--guru);}
+.rpp-preview-box h3{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin:16px 0 8px;color:var(--text);padding-bottom:4px;border-bottom:1px solid var(--border);}
+.rpp-preview-box p,.rpp-preview-box li{font-size:13px;color:var(--text2);line-height:1.8;}
+.rpp-preview-box ul,.rpp-preview-box ol{padding-left:18px;margin:6px 0;}
+.rpp-preview-box .meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0;}
+.rpp-preview-box .meta-item{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:10px 12px;}
+.rpp-preview-box .meta-item span{font-size:10px;color:var(--text2);font-family:'Space Mono',monospace;text-transform:uppercase;display:block;margin-bottom:3px;}
+.rpp-preview-box .meta-item b{font-size:13px;color:var(--text);}
+.tp-row{display:flex;gap:8px;margin-bottom:8px;align-items:start;}
+.tp-row .fc{flex:1;}
+.tp-num{width:32px;height:38px;background:var(--bg3);border:1.5px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:11px;color:var(--text2);flex-shrink:0;}
+.btn-add-tp{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);color:var(--guru);padding:8px 14px;border-radius:8px;font-size:12px;cursor:pointer;transition:all .2s;font-weight:700;}
+.btn-add-tp:hover{background:rgba(245,158,11,.2);}
+.btn-rm-tp{background:rgba(255,68,68,.08);border:1px solid rgba(255,68,68,.15);color:#ff4444;padding:6px 10px;border-radius:7px;font-size:11px;cursor:pointer;flex-shrink:0;}
+.rpp-saved-list{margin-top:16px;}
+.rpp-saved-item{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:8px;transition:all .2s;}
+.rpp-saved-item:hover{border-color:var(--guru);}
+.rpp-saved-item .rsi-ico{font-size:24px;flex-shrink:0;}
+.rpp-saved-item .rsi-info{flex:1;}
+.rpp-saved-item .rsi-title{font-weight:700;font-size:14px;margin-bottom:1px;}
+.rpp-saved-item .rsi-meta{font-size:11px;color:var(--text2);font-family:'Space Mono',monospace;}
+.rpp-saved-item .rsi-actions{display:flex;gap:6px;flex-shrink:0;}
+.btn-view-rpp{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.2);color:var(--guru);padding:5px 11px;border-radius:7px;font-size:11px;cursor:pointer;font-weight:700;}
+.btn-del-rpp{background:rgba(255,68,68,.08);border:1px solid rgba(255,68,68,.15);color:#ff4444;padding:5px 10px;border-radius:7px;font-size:11px;cursor:pointer;}
+
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{transform:translateY(28px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+@media(max-width:900px){
+  .hero-grid,.calc-grid,.titr-wrap,.gami-grid,.dash-stats{grid-template-columns:1fr;}
+  .nav-links{display:none;}
+  .ph-info{grid-template-columns:1fr;text-align:center;}
+  .ph-num{width:auto;}
+  .role-cards{grid-template-columns:1fr;}
+  .badges-grid{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:480px){
+  .container{padding:0 16px;}
+  section{padding:64px 0;}
+  .hero-title{letter-spacing:-2px;}
+  .mol-wrap{max-width:280px;}
+}
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-wrap">
+    <div class="login-logo">pHero</div>
+    <div class="login-subtitle">⚗️ &nbsp; Platform Kimia Asam-Basa Interaktif</div>
+    <div class="role-cards" id="role-cards">
+      <div class="role-card r-guru" id="card-guru" onclick="selectRole('guru')">
+        <span class="role-icon">👨‍🏫</span>
+        <div class="role-name">Guru</div>
+        <div class="role-desc">Kelola kelas, tambah materi, pantau progress & analitik siswa</div>
+      </div>
+      <div class="role-card r-siswa" id="card-siswa" onclick="selectRole('siswa')">
+        <span class="role-icon">🎓</span>
+        <div class="role-name">Siswa</div>
+        <div class="role-desc">Belajar interaktif, kuis, simulasi lab & kumpulkan XP</div>
+      </div>
+    </div>
+    <div class="login-card" id="form-guru" style="display:none">
+      <h3>👨‍🏫 Masuk sebagai Guru</h3>
+      <div class="fg"><label>Nama Guru</label><input type="text" class="fc" id="guru-name" placeholder="Contoh: Pak Budi" maxlength="30"></div>
+      <div class="fg"><label>Password Guru</label><input type="password" class="fc" id="guru-pass" placeholder="Masukkan password" onkeydown="if(event.key==='Enter')loginGuru()"><div class="pass-hint">🔑 Default password: guru123</div></div>
+      <button class="btn-login btn-guru-login" onclick="loginGuru()">Masuk sebagai Guru →</button>
+      <div class="login-back" onclick="backRole()">← Kembali pilih peran</div>
+    </div>
+    <div class="login-card" id="form-siswa" style="display:none">
+      <h3>🎓 Buat Profil Siswa</h3>
+      <div class="fg">
+        <label>Nickname</label>
+        <input type="text" class="fc" id="s-nick" placeholder="Ketik nickname kamu..." maxlength="20">
+        <div class="nick-row" id="nick-row"></div>
+      </div>
+      <div class="fg">
+        <label>Pilih Avatar</label>
+        <div class="avatar-grid" id="av-grid"></div>
+      </div>
+      <div class="fg"><label>Kode Kelas (Opsional)</label><input type="text" class="fc" id="s-class" placeholder="Contoh: KIMIA-X1" maxlength="15" style="text-transform:uppercase"></div>
+      <div class="anon-note">🕵️ <b style="color:var(--text)">Mode Anonim Aktif:</b> Guru hanya melihat nickname &amp; avatarmu, bukan nama aslimu.</div>
+      <button class="btn-login btn-siswa-login" onclick="loginSiswa()">Mulai Belajar →</button>
+      <div class="login-back" onclick="backRole()">← Kembali pilih peran</div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none">
+<div class="guru-banner" id="guru-banner">
+  👨‍🏫 MODE GURU AKTIF &nbsp;—&nbsp; Kamu melihat data semua siswa &nbsp;|&nbsp; <span id="g-banner-nm"></span>
+</div>
+<nav id="main-nav">
+  <div class="nav-inner">
+    <div class="logo" onclick="window.scrollTo({top:0,behavior:'smooth'})">pHero</div>
+    <div class="nav-links" id="nav-links">
+      <a href="#modul">📚 Modul</a>
+      <a href="#perpustakaan" id="nl-perpus">📖 Perpustakaan</a>
+      <a href="#skala-ph">🌈 Skala pH</a>
+      <a href="#simulator">🔬 Simulator</a>
+      <a href="#quiz">🎯 Quiz</a>
+      <a href="#gamifikasi" id="nl-gami">🏆 Progress</a>
+      <a href="#guru-dash" id="nl-guru" style="display:none;color:var(--guru)">📊 Dashboard</a>
+    </div>
+    <div class="nav-right">
+      <button class="theme-btn" onclick="toggleTheme()" id="theme-btn" title="Ganti tema">🌙</button>
+      <div class="xp-chip" id="xp-chip" style="display:none"><div class="xp-dot"></div><span id="nav-xp">0 XP</span></div>
+      <div class="user-chip" id="u-chip" onclick="toggleProf()">
+        <div class="u-av" id="nav-av">🎓</div>
+        <div class="u-name" id="nav-nm">—</div>
+        <div class="mode-tag" id="nav-mode">—</div>
+      </div>
+    </div>
+  </div>
+</nav>
+<div class="prof-drop" id="prof-drop">
+  <div class="prof-head">
+    <div class="prof-av" id="p-av">🎓</div>
+    <div><div class="prof-nm" id="p-nm">—</div><div class="prof-rl" id="p-rl">—</div></div>
+  </div>
+  <div class="prof-stats" id="p-stats"></div>
+  <button class="btn-out" onclick="logout()">🚪 Keluar & Ganti Akun</button>
+</div>
+<div class="nav-guide" id="nav-guide">
+  <div class="ng-title">🗺️ Panduan Navigasi<div class="ng-close" onclick="closeGuide()">✕</div></div>
+  <div class="ng-item"><div class="ng-icon" style="background:rgba(255,68,68,.15)">📚</div><div class="ng-text"><b>Modul Materi</b><span>Klik kartu modul untuk baca materi. Tandai selesai untuk dapat XP!</span></div></div>
+  <div class="ng-item"><div class="ng-icon" style="background:rgba(0,201,232,.12)">🌈</div><div class="ng-text"><b>Skala pH</b><span>Geser atau klik batang warna untuk eksplorasi nilai pH.</span></div></div>
+  <div class="ng-item"><div class="ng-icon" style="background:rgba(124,58,237,.15)">🔬</div><div class="ng-text"><b>Simulator</b><span>Hitung pH, simulasi titrasi animasi, dan kalkulator buffer.</span></div></div>
+  <div class="ng-item"><div class="ng-icon" style="background:rgba(34,197,94,.12)">🎯</div><div class="ng-text"><b>Quiz</b><span>10 soal pilihan ganda. Jawab benar → dapat XP → naik level!</span></div></div>
+  <div class="ng-item" style="border:none"><div class="ng-icon" style="background:rgba(255,214,0,.12)">🏆</div><div class="ng-text"><b>Progress & Badge</b><span>Pantau XP, level, dan raih badge dari setiap pencapaian.</span></div></div>
+</div>
+<button class="help-fab" id="help-fab" onclick="toggleGuide()" title="Panduan Navigasi">❓</button>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-tag">⚗️ &nbsp; Platform Kimia Interaktif</div>
+        <h1 class="hero-title"><span>Kuasai</span><span class="grad">Asam–Basa</span><span>Kimia</span></h1>
+        <p class="hero-desc" id="hero-desc">Belajar dengan simulasi lab virtual, kalkulator pH, kuis interaktif, dan sistem gamifikasi yang membuat kimia jadi menyenangkan.</p>
+        <div class="btn-row"><a href="#modul" class="btn-p">Mulai Belajar →</a><a href="#simulator" class="btn-o">Coba Simulator</a></div>
+        <div class="stats-row">
+          <div class="stat-box"><div class="stat-n" id="cnt-mod">0</div><div class="stat-l">Modul Materi</div></div>
+          <div class="stat-box"><div class="stat-n" id="cnt-soal">0</div><div class="stat-l">Soal Latihan</div></div>
+          <div class="stat-box"><div class="stat-n" id="cnt-sim">0</div><div class="stat-l">Simulasi Lab</div></div>
+        </div>
+      </div>
+      <div class="hero-vis">
+        <div class="mol-wrap"><canvas id="mol-canvas" width="360" height="360"></canvas></div>
+        <div class="ph-hero-bar">
+          <div style="font-size:10px;color:var(--text2);margin-bottom:7px;font-family:'Space Mono',monospace;letter-spacing:1px;">SKALA pH — KLIK UNTUK EKSPLORASI</div>
+          <div class="ph-bar-mini" id="mini-bar"><div class="ph-ind" id="mini-ind" style="left:50%"></div></div>
+          <div class="ph-bar-labels"><span>0</span><span>2</span><span>4</span><span>6</span><span>7</span><span>8</span><span>10</span><span>12</span><span>14</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULES -->
+<section id="modul">
+  <div class="container">
+    <div class="sec-tag">📚 Materi Belajar</div>
+    <h2 class="sec-title">Modul Pembelajaran</h2>
+    <p class="sec-desc">Mulai dari konsep dasar hingga aplikasi lanjutan dengan pendekatan bertahap dan interaktif.</p>
+    <div class="modules-grid" id="modules-grid"></div>
+  </div>
+</section>
+
+<!-- PH SCALE -->
+<section id="skala-ph">
+  <div class="container">
+    <div class="sec-tag">🌈 Visualisasi</div>
+    <h2 class="sec-title">Skala pH Interaktif</h2>
+    <p class="sec-desc">Geser atau klik untuk menjelajahi setiap nilai pH dan temukan contoh zat sehari-hari.</p>
+    <div class="big-ph-wrap">
+      <div class="big-ph-bar" id="big-ph-bar"><div class="big-ph-ptr" id="big-ptr" style="left:50%"></div></div>
+      <div class="big-ph-labels"><span>0 — Asam Kuat</span><span>4</span><span>7 — Netral</span><span>10</span><span>14 — Basa Kuat</span></div>
+      <div class="ph-info" id="ph-info">
+        <div class="ph-num" id="ph-num">7</div>
+        <div class="ph-info-r"><h3 id="ph-title">Netral</h3><p id="ph-desc">Air murni pada 25°C.</p><div class="ph-tags" id="ph-tags"><span class="ph-tag">💧 Air murni</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SIMULATOR -->
+<section id="simulator">
+  <div class="container">
+    <div class="sec-tag">🔬 Lab Virtual</div>
+    <h2 class="sec-title">Simulator Kimia</h2>
+    <p class="sec-desc">Eksperimen langsung tanpa takut salah. Simulasi titrasi, kalkulasi pH, dan lebih banyak lagi.</p>
+    <div class="tabs" id="sim-tabs">
+      <button class="tab act" data-tab="kalk">🧮 Kalkulator pH</button>
+      <button class="tab" data-tab="titr">⚗️ Titrasi</button>
+      <button class="tab" data-tab="buf">🧪 Buffer</button>
+    </div>
+    <div class="panel act" id="panel-kalk">
+      <div class="calc-grid">
+        <div class="card">
+          <h3>Hitung pH Larutan</h3>
+          <div class="fg"><label>Jenis Larutan</label><select class="fc" id="ct"><option value="ak">Asam Kuat (HCl, HNO₃)</option><option value="bk">Basa Kuat (NaOH, KOH)</option><option value="al">Asam Lemah (CH₃COOH)</option><option value="bl">Basa Lemah (NH₄OH)</option></select></div>
+          <div class="fg"><label>Konsentrasi (mol/L)</label><input type="number" class="fc" id="cc" placeholder="Contoh: 0.1" step="any" min="0"></div>
+          <div class="fg" id="ka-grp" style="display:none"><label>Ka / Kb</label><input type="number" class="fc" id="cka" placeholder="Contoh: 1.8e-5" step="any"></div>
+          <button class="btn-p" onclick="calcPH()" style="width:100%;margin-top:4px">Hitung pH →</button>
+          <div class="calc-res" id="cr"><div class="res-ph" id="cr-ph">7.00</div><div class="res-steps" id="cr-steps"></div></div>
+        </div>
+        <div class="card">
+          <h3>pH Visual</h3>
+          <div id="ph-vis" style="height:190px;border-radius:12px;background:var(--bg3);display:flex;align-items:center;justify-content:center;flex-direction:column;border:1px solid var(--border);transition:all .5s"><div style="font-size:13px;color:var(--text2)">Masukkan data untuk melihat pH</div></div>
+          <div class="ibox" style="margin-top:14px"><b>💡 Rumus:</b><div id="formula-d" style="font-family:'Space Mono',monospace;font-size:11px;color:var(--neutral);margin-top:7px;line-height:1.8">pH = -log[H⁺]<br>pOH = -log[OH⁻]<br>pH + pOH = 14</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel" id="panel-titr">
+      <div class="titr-wrap">
+        <div>
+          <canvas id="titr-canvas" width="280" height="420" style="width:100%;border-radius:12px;background:var(--surface);border:1px solid var(--border)"></canvas>
+          <canvas id="chart-canvas" width="380" height="190" style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-top:14px"></canvas>
+        </div>
+        <div>
+          <h3 style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin-bottom:16px">Simulasi Titrasi</h3>
+          <div class="fg"><label>Asam</label><select class="fc" id="ta"><option value="hcl">HCl (Kuat)</option><option value="ac">CH₃COOH (Lemah)</option></select></div>
+          <div class="fg"><label>Konsentrasi Asam (M)</label><input type="number" class="fc" id="tac" value="0.1" step="0.01" min="0.01"></div>
+          <div class="fg"><label>Volume Asam (mL)</label><input type="number" class="fc" id="tav" value="25"></div>
+          <div class="fg"><label>NaOH Konsentrasi (M)</label><input type="number" class="fc" id="tbc" value="0.1" step="0.01" min="0.01"></div>
+          <div class="fg"><label>Indikator</label><select class="fc" id="ti"><option value="pp">Fenolftalein (8.2–10)</option><option value="mo">Metil Oranye (3.1–4.4)</option><option value="bt">Brom Timol Biru (6–7.6)</option></select></div>
+          <div style="display:flex;gap:10px;margin-top:16px"><button class="btn-p" onclick="startTitr()" style="flex:1">▶ Mulai</button><button class="btn-o" onclick="resetTitr()" style="flex:1">↺ Reset</button></div>
+          <button class="btn-o" onclick="addDrop()" style="width:100%;margin-top:8px">+ Satu Tetes</button>
+          <div class="titr-stat">
+            <div class="t-row"><span>Volume Titran</span><span class="t-val" id="t-vol">0.00 mL</span></div>
+            <div class="t-row"><span>pH Larutan</span><span class="t-val" id="t-ph">—</span></div>
+            <div class="t-row"><span>Status</span><span class="t-val" id="t-stat">Belum dimulai</span></div>
+            <div class="t-row"><span>V. Ekivalen</span><span class="t-val" id="t-eq">—</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="panel" id="panel-buf">
+      <div class="calc-grid">
+        <div class="card">
+          <h3>Kalkulator Buffer</h3>
+          <p style="color:var(--text2);font-size:13px;margin-bottom:16px">Henderson-Hasselbalch</p>
+          <div class="fg"><label>Asam Lemah</label><select class="fc" id="ba"><option value="1.8e-5">Asam Asetat (Ka=1.8×10⁻⁵)</option><option value="6.3e-5">Asam Karbonat (Ka=6.3×10⁻⁵)</option><option value="7.5e-3">Asam Fosfat (Ka=7.5×10⁻³)</option></select></div>
+          <div class="fg"><label>[HA] Konsentrasi (M)</label><input type="number" class="fc" id="bha" value="0.1" step="0.01"></div>
+          <div class="fg"><label>[A⁻] Basa Konjugat (M)</label><input type="number" class="fc" id="ba2" value="0.1" step="0.01"></div>
+          <button class="btn-p" onclick="calcBuf()" style="width:100%">Hitung pH Buffer →</button>
+          <div class="calc-res" id="br"><div class="res-ph" id="br-ph">7.00</div><div class="res-steps" id="br-steps"></div></div>
+        </div>
+        <div class="card">
+          <h3>Tentang Buffer</h3>
+          <div class="fbox">pH = pKa + log([A⁻] / [HA])<br><br>Henderson-Hasselbalch</div>
+          <p style="color:var(--text2);font-size:13px;line-height:1.8">Buffer mempertahankan pH relatif konstan meskipun ditambahkan sedikit asam atau basa.</p>
+          <div class="ibox" style="margin-top:12px">🩸 Darah pH 7.35–7.45 dijaga buffer karbonat<br>🧬 Sel: buffer fosfat pH ≈ 7</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz">
+  <div class="container">
+    <div class="sec-tag">🎯 Latihan Soal</div>
+    <h2 class="sec-title">Quiz Interaktif</h2>
+    <p class="sec-desc">Uji pemahamanmu! Setiap jawaban benar memberimu +10 XP.</p>
+    <div class="quiz-wrap" id="quiz-wrap"></div>
+  </div>
+</section>
+
+<!-- PERPUSTAKAAN -->
+<section id="perpustakaan">
+  <div class="container">
+    <div class="sec-tag">📖 Bahan Belajar</div>
+    <h2 class="sec-title">Perpustakaan Digital</h2>
+    <p class="sec-desc">Kumpulan bahan bacaan, video, dan referensi yang dikurasi guru untukmu.</p>
+    <!-- Guru quick-add button inside section -->
+    <div id="perpus-guru-bar" style="display:none;margin-top:18px">
+      <button class="btn-guru" onclick="openAddPerpus()" style="display:inline-flex;align-items:center;gap:8px;font-size:13px">
+        📖 Tambah Bahan Belajar ke Perpustakaan
+      </button>
+    </div>
+    <div class="perpus-toolbar" id="perpus-toolbar">
+      <div class="perpus-search-wrap">
+        <span style="font-size:16px">🔍</span>
+        <input type="text" id="perpus-search" class="perpus-search" placeholder="Cari bahan belajar..." oninput="filterPerpus()">
+      </div>
+      <div class="perpus-filters" id="perpus-filters"></div>
+    </div>
+    <div class="perpus-empty" id="perpus-empty" style="display:none">
+      <div style="font-size:48px;margin-bottom:12px">📭</div>
+      <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin-bottom:6px">Perpustakaan Masih Kosong</div>
+      <div style="color:var(--text2);font-size:13px" id="perpus-empty-msg">Belum ada bahan belajar yang ditambahkan guru.</div>
+    </div>
+    <div class="perpus-grid" id="perpus-grid"></div>
+  </div>
+</section>
+
+<!-- GAMIFIKASI -->
+<section id="gamifikasi">
+  <div class="container">
+    <div class="sec-tag">🏆 Gamifikasi</div>
+    <h2 class="sec-title">Progress & Achievement</h2>
+    <p class="sec-desc">Kumpulkan XP, naik level, dan raih badge sebagai bukti keahlianmu.</p>
+    <div class="gami-grid">
+      <div class="lv-card">
+        <div class="lv-av" id="lv-av">🧪</div>
+        <div class="lv-name" id="lv-name">Murid Kimia</div>
+        <div class="lv-sub" id="lv-sub">Level 1</div>
+        <div class="xp-bar-full"><div class="xp-bar-fill" id="xp-fill" style="width:0%"></div></div>
+        <div class="xp-lbls"><span id="xp-cur">0 XP</span><span id="xp-nxt">100 XP</span></div>
+        <div style="margin-top:16px;font-size:13px;color:var(--text2)">Total: <span id="xp-tot" style="color:var(--neutral);font-weight:700">0</span> XP</div>
+      </div>
+      <div>
+        <h3 style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin-bottom:16px">🏅 Badge & Achievement</h3>
+        <div class="badges-grid" id="badges-grid"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GURU DASHBOARD -->
+<section id="guru-dash">
+  <div class="container">
+    <div class="sec-tag">📊 Panel Guru</div>
+    <h2 class="sec-title">Dashboard Kelas</h2>
+    <p class="sec-desc">Pantau progress seluruh siswa, tambah materi, dan analitik kuis secara real-time.</p>
+    <div class="dash-stats">
+      <div class="ds"><div class="ds-n" id="d-total" style="color:var(--neutral)">0</div><div class="ds-l">Total Siswa Aktif</div></div>
+      <div class="ds"><div class="ds-n" id="d-avg" style="color:#22c55e">—</div><div class="ds-l">Rata-rata Skor Quiz</div></div>
+      <div class="ds"><div class="ds-n" id="d-xp" style="color:var(--acid)">0</div><div class="ds-l">Total XP Kelas</div></div>
+    </div>
+    <div class="action-bar">
+      <button class="btn-guru" onclick="openAddMat()">➕ Tambah Modul</button>
+      <button class="btn-guru" style="background:linear-gradient(135deg,#6366f1,#4f46e5)" onclick="openAddPerpus()">📖 Tambah ke Perpustakaan</button>
+      <button class="btn-guru" style="background:linear-gradient(135deg,#10b981,#059669)" onclick="openRPP()">📋 Buat RPP</button>
+      <button class="btn-guru" onclick="refreshDash()">🔄 Refresh</button>
+      <button class="btn-guru" onclick="exportCSV()">📥 Export CSV</button>
+      <button class="btn-guru" style="background:linear-gradient(135deg,#ef4444,#b91c1c)" onclick="resetStudents()">🗑️ Reset Siswa</button>
+    </div>
+    <div class="table-wrap" style="margin-bottom:20px">
+      <div class="tw-header"><h3>👥 Daftar Siswa</h3><span id="d-updated" style="font-family:'Space Mono',monospace;font-size:10px;color:var(--text2)">—</span></div>
+      <div style="overflow-x:auto"><table class="stu-table" id="stu-table"><thead><tr><th>#</th><th>Avatar</th><th>Nickname</th><th>Kelas</th><th>XP</th><th>Level</th><th>Quiz ✓</th><th>Skor</th><th>Modul</th></tr></thead><tbody id="stu-body"></tbody></table></div>
+    </div>
+    <div class="qz-mgr"><h3>📋 Analitik Quiz per Soal</h3><div id="quiz-ana"></div></div>
+  </div>
+</section>
+
+<footer>
+  <div class="logo" style="display:inline-block;margin-bottom:10px">pHero</div>
+  <p>Platform Pembelajaran Kimia Asam-Basa Interaktif</p>
+  <p style="margin-top:6px;font-size:11px">Dibuat dengan ❤️ untuk para pelajar Indonesia</p>
+</footer>
+</div>
+
+<!-- Modal Materi (siswa view) -->
+<div class="modal-ov" id="modal-ov">
+  <div class="modal">
+    <div class="modal-h">
+      <div class="modal-title" id="modal-title">—</div>
+      <button class="modal-x" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <button class="btn-p" id="modal-finish-btn" style="margin-top:22px;width:100%" onclick="finishMod()">✅ Tandai Selesai (+20 XP)</button>
+  </div>
+</div>
+
+<!-- Modal Tambah Materi (guru) -->
+<div class="modal-ov" id="add-mat-ov">
+  <div class="add-mat-modal">
+    <div class="modal-h">
+      <div class="modal-title" id="add-mat-title">➕ Tambah Materi Baru</div>
+      <button class="modal-x" onclick="closeAddMat()">✕</button>
+    </div>
+    <div id="add-mat-form">
+      <div class="mat-form-section">
+        <label>Judul Materi *</label>
+        <input type="text" class="fc" id="mat-title-inp" placeholder="Contoh: Hidrolisis Garam" maxlength="50">
+      </div>
+      <div class="mat-form-section" style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div>
+          <label>Ikon Emoji</label>
+          <input type="text" class="fc" id="mat-icon-inp" placeholder="🧬" maxlength="3" value="📘">
+        </div>
+        <div>
+          <label>Nomor Urut</label>
+          <input type="text" class="fc" id="mat-num-inp" placeholder="07" maxlength="3">
+        </div>
+      </div>
+      <div class="mat-form-section">
+        <label>Deskripsi Singkat *</label>
+        <textarea class="mat-textarea" id="mat-desc-inp" placeholder="Tuliskan deskripsi singkat modul ini..." rows="2"></textarea>
+      </div>
+      <div class="mat-form-section">
+        <label>Warna Aksen</label>
+        <div class="color-picks" id="color-picks"></div>
+      </div>
+      <div class="mat-form-section">
+        <label>Tingkat Kesulitan</label>
+        <div class="diff-picks">
+          <button class="dpick" onclick="setDiff('easy',this)">Easy</button>
+          <button class="dpick sel-med" onclick="setDiff('med',this)">Medium</button>
+          <button class="dpick" onclick="setDiff('hard',this)">Hard</button>
+        </div>
+      </div>
+      <div class="mat-form-section">
+        <label>Isi Materi (HTML sederhana atau teks) *</label>
+        <textarea class="mat-textarea" id="mat-body-inp" placeholder="Tulis isi materi di sini...&#10;&#10;Bisa gunakan HTML sederhana:&#10;&lt;h4&gt;Judul&lt;/h4&gt;&#10;&lt;p&gt;Paragraf...&lt;/p&gt;" rows="6" style="font-family:'Space Mono',monospace;font-size:12px"></textarea>
+      </div>
+      <div class="mat-form-section">
+        <label>📎 Tambah Link / Referensi</label>
+        <div class="link-entry-row">
+          <input type="text" class="fc" id="link-title-inp" placeholder="Judul link (contoh: Video YouTube)" style="flex:1">
+          <input type="text" class="fc" id="link-url-inp" placeholder="https://..." style="flex:2">
+          <button class="btn-add-link" onclick="addLinkEntry()">+ Tambah</button>
+        </div>
+        <div class="link-list-edit" id="link-list-edit"></div>
+        <div style="font-size:11px;color:var(--text2);margin-top:6px;font-family:'Space Mono',monospace">💡 Link akan ditampilkan di bawah isi materi sebagai tombol klik.</div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:8px">
+        <button class="btn-p" onclick="saveMat()" style="flex:1">💾 Simpan Materi</button>
+        <button class="btn-o" onclick="closeAddMat()" style="flex:1">Batal</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+      <div style="display:flex;gap:10px;margin-top:8px">
+        <button class="btn-p" onclick="saveMat()" style="flex:1">💾 Simpan Materi</button>
+        <button class="btn-o" onclick="closeAddMat()" style="flex:1">Batal</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Tambah Perpustakaan (guru) -->
+<div class="modal-ov" id="perpus-add-ov">
+  <div class="add-mat-modal" style="max-width:580px">
+    <div class="modal-h">
+      <div class="modal-title">📖 Tambah ke Perpustakaan</div>
+      <button class="modal-x" onclick="closeAddPerpus()">✕</button>
+    </div>
+    <div class="mat-form-section">
+      <label>Judul Bahan Belajar *</label>
+      <input type="text" class="fc" id="pb-title" placeholder="Contoh: Video: Titrasi Asam-Basa" maxlength="80">
+    </div>
+    <div class="mat-form-section" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div>
+        <label>Jenis Konten</label>
+        <select class="fc" id="pb-type" onchange="updatePerpusTypeIcon()">
+          <option value="artikel">📄 Artikel / Ringkasan</option>
+          <option value="video">🎬 Video YouTube</option>
+          <option value="link">🔗 Link Eksternal</option>
+          <option value="pdf">📑 Link PDF / Dokumen</option>
+          <option value="catatan">📝 Catatan Guru</option>
+          <option value="latihan">✏️ Soal Latihan</option>
+        </select>
+      </div>
+      <div>
+        <label>Kategori Topik</label>
+        <select class="fc" id="pb-kategori">
+          <option>Teori Asam-Basa</option>
+          <option>Skala pH</option>
+          <option>Asam & Basa Kuat</option>
+          <option>Asam & Basa Lemah</option>
+          <option>Larutan Buffer</option>
+          <option>Titrasi</option>
+          <option>Umum / Lainnya</option>
+        </select>
+      </div>
+    </div>
+    <div class="mat-form-section">
+      <label>Deskripsi Singkat *</label>
+      <textarea class="mat-textarea" id="pb-desc" rows="2" placeholder="Jelaskan isi konten ini secara singkat..."></textarea>
+    </div>
+    <div class="mat-form-section" id="pb-url-wrap">
+      <label id="pb-url-label">URL / Link *</label>
+      <input type="text" class="fc" id="pb-url" placeholder="https://...">
+      <div id="pb-yt-preview" style="margin-top:10px;display:none">
+        <div style="font-size:11px;color:var(--text2);font-family:'Space Mono',monospace;margin-bottom:6px">Preview thumbnail:</div>
+        <img id="pb-yt-img" src="" style="width:100%;border-radius:8px;border:1px solid var(--border);max-height:140px;object-fit:cover" onerror="this.style.display='none'">
+      </div>
+    </div>
+    <div class="mat-form-section" id="pb-content-wrap" style="display:none">
+      <label>Isi Konten *</label>
+      <textarea class="mat-textarea" id="pb-content" rows="6" placeholder="Tulis isi artikel, catatan, atau soal latihan di sini..."></textarea>
+    </div>
+    <div class="mat-form-section" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div>
+        <label>Tingkat Kelas</label>
+        <select class="fc" id="pb-kelas">
+          <option value="semua">Semua Kelas</option>
+          <option value="X">Kelas X</option>
+          <option value="XI">Kelas XI</option>
+          <option value="XII">Kelas XII</option>
+        </select>
+      </div>
+      <div>
+        <label>Warna Label</label>
+        <div class="color-picks" id="pb-color-picks" style="margin-top:6px"></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:8px">
+      <button class="btn-p" style="flex:1;background:linear-gradient(135deg,#6366f1,#4f46e5)" onclick="savePerpusItem()">📖 Simpan ke Perpustakaan</button>
+      <button class="btn-o" style="flex:1" onclick="closeAddPerpus()">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal baca item perpustakaan -->
+<div class="modal-ov" id="perpus-read-ov">
+  <div class="modal" style="max-width:680px">
+    <div class="modal-h">
+      <div>
+        <div class="modal-title" id="pr-title">—</div>
+        <div id="pr-meta" style="font-size:12px;color:var(--text2);font-family:'Space Mono',monospace;margin-top:4px"></div>
+      </div>
+      <button class="modal-x" onclick="closePerpusRead()">✕</button>
+    </div>
+    <div id="pr-body" style="color:var(--text2);line-height:1.8"></div>
+    <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap" id="pr-actions"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <div class="toast-ic" id="t-ic">🎉</div>
+  <div><div class="toast-title" id="t-title">—</div><div class="toast-msg" id="t-msg">—</div></div>
+</div>
+
+<!-- Modal RPP -->
+<div class="modal-ov" id="rpp-ov">
+  <div class="rpp-modal">
+    <div class="modal-h">
+      <div class="modal-title" id="rpp-modal-title">📋 Rencana Pelaksanaan Pembelajaran</div>
+      <button class="modal-x" onclick="closeRPP()">✕</button>
+    </div>
+    <div class="rpp-tabs">
+      <button class="rpp-tab act" onclick="switchRPPTab('form',this)">✏️ Buat RPP</button>
+      <button class="rpp-tab" onclick="switchRPPTab('saved',this)">📁 RPP Tersimpan</button>
+      <button class="rpp-tab" onclick="switchRPPTab('preview',this)">👁️ Preview</button>
+    </div>
+
+    <!-- TAB: FORM -->
+    <div class="rpp-panel act" id="rpp-panel-form">
+      <!-- Identitas -->
+      <div style="background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.15);border-radius:12px;padding:16px 18px;margin-bottom:20px">
+        <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--guru);margin-bottom:14px">📌 A. Identitas Pembelajaran</div>
+        <div class="rpp-2col" style="margin-bottom:12px">
+          <div class="rpp-section">
+            <label>Nama Sekolah</label>
+            <input type="text" class="fc" id="rpp-sekolah" placeholder="SMA Negeri 1 ..." maxlength="60">
+          </div>
+          <div class="rpp-section">
+            <label>Mata Pelajaran</label>
+            <input type="text" class="fc" id="rpp-mapel" value="Kimia" maxlength="40">
+          </div>
+        </div>
+        <div class="rpp-2col" style="margin-bottom:12px">
+          <div class="rpp-section">
+            <label>Kelas / Semester</label>
+            <input type="text" class="fc" id="rpp-kelas" placeholder="X / 2" maxlength="20">
+          </div>
+          <div class="rpp-section">
+            <label>Alokasi Waktu</label>
+            <input type="text" class="fc" id="rpp-waktu" placeholder="2 × 45 menit" maxlength="30">
+          </div>
+        </div>
+        <div class="rpp-section">
+          <label>Judul / Topik Pembelajaran *</label>
+          <input type="text" class="fc" id="rpp-topik" placeholder="Contoh: Konsep pH dan Skala Keasaman" maxlength="80">
+        </div>
+        <div class="rpp-2col">
+          <div class="rpp-section">
+            <label>Pertemuan ke-</label>
+            <input type="text" class="fc" id="rpp-pertemuan" placeholder="1" maxlength="5">
+          </div>
+          <div class="rpp-section">
+            <label>Tahun Pelajaran</label>
+            <input type="text" class="fc" id="rpp-tahun" placeholder="2024/2025" maxlength="12">
+          </div>
+        </div>
+      </div>
+
+      <!-- Capaian & Tujuan -->
+      <div style="background:rgba(0,201,232,.05);border:1px solid rgba(0,201,232,.15);border-radius:12px;padding:16px 18px;margin-bottom:20px">
+        <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--neutral);margin-bottom:14px">🎯 B. Capaian & Tujuan Pembelajaran</div>
+        <div class="rpp-section">
+          <label>Kompetensi Dasar (KD)</label>
+          <textarea class="rpp-ta" id="rpp-kd" rows="2" placeholder="Contoh: 3.10 Menjelaskan konsep asam dan basa serta kekuatannya dan kesetimbangan pengionannya dalam larutan..."></textarea>
+        </div>
+        <div class="rpp-section">
+          <label>Indikator Pencapaian Kompetensi (IPK)</label>
+          <textarea class="rpp-ta" id="rpp-ipk" rows="3" placeholder="Contoh:&#10;1. Menjelaskan pengertian pH dan pOH&#10;2. Menghitung nilai pH larutan asam/basa&#10;3. Menganalisis hubungan pH dengan kekuatan asam/basa"></textarea>
+        </div>
+        <div class="rpp-section">
+          <label>✨ Tujuan Pembelajaran *</label>
+          <div id="tujuan-list" style="margin-bottom:8px"></div>
+          <div class="tp-row">
+            <input type="text" class="fc" id="tp-inp" placeholder="Tulis satu tujuan pembelajaran, lalu klik + Tambah...">
+            <button class="btn-add-tp" onclick="addTujuan()">+ Tambah</button>
+          </div>
+          <div style="font-size:11px;color:var(--text2);margin-top:6px;font-family:'Space Mono',monospace">💡 Gunakan kata kerja operasional: menjelaskan, menganalisis, menghitung, membandingkan...</div>
+        </div>
+      </div>
+
+      <!-- Materi -->
+      <div style="background:rgba(124,58,237,.05);border:1px solid rgba(124,58,237,.15);border-radius:12px;padding:16px 18px;margin-bottom:20px">
+        <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--base);margin-bottom:14px">📚 C. Materi Pembelajaran</div>
+        <div class="rpp-2col" style="margin-bottom:12px">
+          <div class="rpp-section">
+            <label>Model Pembelajaran</label>
+            <select class="fc" id="rpp-model">
+              <option>Discovery Learning</option>
+              <option>Problem Based Learning (PBL)</option>
+              <option>Project Based Learning (PjBL)</option>
+              <option>Inquiry Learning</option>
+              <option>Cooperative Learning</option>
+              <option>Direct Instruction</option>
+            </select>
+          </div>
+          <div class="rpp-section">
+            <label>Pendekatan</label>
+            <select class="fc" id="rpp-pendekatan">
+              <option>Saintifik (5M)</option>
+              <option>STEM</option>
+              <option>Kontekstual (CTL)</option>
+              <option>Tematik Integratif</option>
+            </select>
+          </div>
+        </div>
+        <div class="rpp-section">
+          <label>Materi Pokok</label>
+          <textarea class="rpp-ta" id="rpp-materi" rows="2" placeholder="Contoh: Skala pH, Rumus pH=-log[H⁺], Hubungan pH dengan konsentrasi ion H⁺"></textarea>
+        </div>
+        <div class="rpp-section">
+          <label>Materi Prasyarat</label>
+          <input type="text" class="fc" id="rpp-prasyarat" placeholder="Contoh: Konsep mol, kesetimbangan kimia, ionisasi">
+        </div>
+      </div>
+
+      <!-- Kegiatan -->
+      <div style="background:rgba(34,197,94,.05);border:1px solid rgba(34,197,94,.15);border-radius:12px;padding:16px 18px;margin-bottom:20px">
+        <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:#22c55e;margin-bottom:14px">🗓️ D. Langkah-Langkah Pembelajaran</div>
+        <div class="rpp-section">
+          <label>🔵 Pendahuluan (apersepsi, motivasi)</label>
+          <textarea class="rpp-ta" id="rpp-pendahuluan" rows="3" placeholder="Contoh:&#10;- Guru menyapa dan mengecek kehadiran siswa (2 menit)&#10;- Apersepsi: Guru menampilkan gambar minuman bersoda dan menanyakan mengapa rasanya asam? (5 menit)&#10;- Guru menyampaikan tujuan pembelajaran dan manfaat mempelajari pH (3 menit)"></textarea>
+        </div>
+        <div class="rpp-section">
+          <label>🟢 Kegiatan Inti (eksplorasi, elaborasi)</label>
+          <textarea class="rpp-ta" id="rpp-inti" rows="5" placeholder="Contoh:&#10;- Mengamati: Siswa mengamati video pendek tentang pH berbagai larutan&#10;- Menanya: Siswa merumuskan pertanyaan tentang cara mengukur keasaman&#10;- Mencoba: Siswa menggunakan simulator pHero untuk menghitung pH larutan&#10;- Mengasosiasi: Siswa menganalisis pola hubungan konsentrasi dan pH&#10;- Mengkomunikasikan: Siswa mempresentasikan hasil simulasi"></textarea>
+        </div>
+        <div class="rpp-section">
+          <label>🔴 Penutup (refleksi, kesimpulan, tindak lanjut)</label>
+          <textarea class="rpp-ta" id="rpp-penutup" rows="3" placeholder="Contoh:&#10;- Guru dan siswa menyimpulkan materi tentang pH bersama-sama (5 menit)&#10;- Siswa mengerjakan quiz di pHero sebagai evaluasi formatif (10 menit)&#10;- Guru memberikan tugas dan preview materi pertemuan berikutnya (3 menit)"></textarea>
+        </div>
+      </div>
+
+      <!-- Penilaian & Sumber -->
+      <div style="background:rgba(255,214,0,.05);border:1px solid rgba(255,214,0,.15);border-radius:12px;padding:16px 18px;margin-bottom:20px">
+        <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--warn);margin-bottom:14px">📊 E. Penilaian & Sumber Belajar</div>
+        <div class="rpp-2col" style="margin-bottom:12px">
+          <div class="rpp-section">
+            <label>Teknik Penilaian</label>
+            <select class="fc" id="rpp-penilaian" multiple size="3" style="height:auto">
+              <option selected>Tes Tertulis (Quiz pHero)</option>
+              <option>Observasi</option>
+              <option>Portofolio</option>
+              <option>Penilaian Proyek</option>
+              <option>Penilaian Kinerja</option>
+            </select>
+          </div>
+          <div class="rpp-section">
+            <label>Alat / Media</label>
+            <textarea class="rpp-ta" id="rpp-media" rows="3" placeholder="Contoh:&#10;- Laptop / Smartphone&#10;- Platform pHero&#10;- Proyektor&#10;- Lembar kerja siswa"></textarea>
+          </div>
+        </div>
+        <div class="rpp-section">
+          <label>Sumber Belajar</label>
+          <textarea class="rpp-ta" id="rpp-sumber" rows="2" placeholder="Contoh:&#10;- Buku Kimia Kelas X Kurikulum Merdeka, Kemdikbud 2022&#10;- Platform pHero (phero.app)&#10;- Chang, R. Chemistry 12th Edition. McGraw-Hill"></textarea>
+        </div>
+        <div class="rpp-section">
+          <label>Catatan / Refleksi Guru</label>
+          <textarea class="rpp-ta" id="rpp-catatan" rows="2" placeholder="Catatan untuk diri sendiri, hal yang perlu diperbaiki, dll..."></textarea>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn-p" style="flex:1;min-width:140px;background:linear-gradient(135deg,#10b981,#059669)" onclick="saveRPP()">💾 Simpan RPP</button>
+        <button class="btn-p" style="flex:1;min-width:140px" onclick="previewRPP()">👁️ Preview RPP</button>
+        <button class="btn-o" style="flex:1;min-width:120px" onclick="closeRPP()">Batal</button>
+      </div>
+    </div>
+
+    <!-- TAB: SAVED -->
+    <div class="rpp-panel" id="rpp-panel-saved">
+      <div id="rpp-saved-list-wrap">
+        <div style="color:var(--text2);font-size:13px;text-align:center;padding:32px">Belum ada RPP tersimpan.</div>
+      </div>
+    </div>
+
+    <!-- TAB: PREVIEW -->
+    <div class="rpp-panel" id="rpp-panel-preview">
+      <div class="rpp-preview-box" id="rpp-preview-content">
+        <div style="color:var(--text2);font-size:13px;text-align:center;padding:24px">Isi form dulu, lalu klik "Preview RPP"</div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+        <button class="btn-p" style="background:linear-gradient(135deg,#10b981,#059669);flex:1" onclick="printRPP()">🖨️ Print / Save PDF</button>
+        <button class="btn-o" style="flex:1" onclick="switchRPPTab('form',null)">← Edit RPP</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// THEME
+let isDark = localStorage.getItem('phero-theme') !== 'light';
+function applyTheme(){ document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light'); document.getElementById('theme-btn').textContent = isDark ? '🌙' : '☀️'; localStorage.setItem('phero-theme', isDark ? 'dark' : 'light'); }
+function toggleTheme(){ isDark = !isDark; applyTheme(); }
+applyTheme();
+
+// BG CANVAS
+const bgC = document.getElementById('bg-canvas');
+const bgX = bgC.getContext('2d');
+let bW, bH;
+function rBg(){ bW = bgC.width = innerWidth; bH = bgC.height = innerHeight; }
+rBg(); addEventListener('resize', rBg);
+const pts = Array.from({length:50},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,r:Math.random()*2.5+.5,h:Math.random()*360}));
+function aBg(){ bgX.clearRect(0,0,bW,bH); const op=isDark?.3:.15; pts.forEach((p,i)=>{ p.x+=p.vx; p.y+=p.vy; if(p.x<0)p.x=bW; if(p.x>bW)p.x=0; if(p.y<0)p.y=bH; if(p.y>bH)p.y=0; bgX.beginPath(); bgX.arc(p.x,p.y,p.r,0,Math.PI*2); bgX.fillStyle=`hsla(${p.h},80%,60%,${op*2})`; bgX.fill(); for(let j=i+1;j<pts.length;j++){ const q=pts[j]; const d=Math.hypot(p.x-q.x,p.y-q.y); if(d<100){bgX.beginPath();bgX.moveTo(p.x,p.y);bgX.lineTo(q.x,q.y);bgX.strokeStyle=`hsla(${p.h},80%,60%,${op*(1-d/100)})`;bgX.lineWidth=.4;bgX.stroke();} } }); requestAnimationFrame(aBg); }
+aBg();
+
+// MOL CANVAS
+const mC = document.getElementById('mol-canvas');
+const mX = mC.getContext('2d');
+let mA = 0;
+const atoms = [{l:'H',c:'#ff4444',r:18,o:0,a:0,s:.02},{l:'O',c:'#00c9e8',r:25,o:0,a:Math.PI,s:.02},{l:'H',c:'#ff4444',r:14,o:75,a:.5,s:.015},{l:'O',c:'#7c3aed',r:20,o:120,a:2,s:.01},{l:'H',c:'#22c55e',r:12,o:150,a:4,s:.008},{l:'+',c:'#ffd600',r:9,o:170,a:1,s:.025},{l:'−',c:'#ff6d00',r:9,o:180,a:3.5,s:.02}];
+function drawMol(){ mX.clearRect(0,0,360,360); const cx=180,cy=180; mA+=.005; const g=mX.createRadialGradient(cx,cy,0,cx,cy,160); g.addColorStop(0,isDark?'rgba(124,58,237,0.12)':'rgba(124,58,237,0.06)'); g.addColorStop(1,'transparent'); mX.fillStyle=g; mX.fillRect(0,0,360,360); [75,120,150,170].forEach(r=>{mX.beginPath();mX.arc(cx,cy,r,0,Math.PI*2);mX.strokeStyle=isDark?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.05)';mX.lineWidth=1;mX.stroke();}); atoms.forEach(a=>{ a.a+=a.s; const x=a.o?cx+Math.cos(a.a+mA)*a.o:cx+Math.cos(a.a)*45; const y=a.o?cy+Math.sin(a.a+mA)*a.o:cy+Math.sin(a.a)*45; if(!a.o){mX.beginPath();mX.moveTo(cx,cy);mX.lineTo(x,y);mX.strokeStyle='rgba(255,255,255,0.12)';mX.lineWidth=1.5;mX.stroke();} const ag=mX.createRadialGradient(x,y,0,x,y,a.r*2); ag.addColorStop(0,a.c+'66'); ag.addColorStop(1,'transparent'); mX.fillStyle=ag; mX.beginPath(); mX.arc(x,y,a.r*2,0,Math.PI*2); mX.fill(); mX.beginPath(); mX.arc(x,y,a.r,0,Math.PI*2); mX.fillStyle=a.c; mX.fill(); mX.fillStyle='white'; mX.font=`bold ${Math.max(9,a.r)}px Space Mono,monospace`; mX.textAlign='center'; mX.textBaseline='middle'; mX.fillText(a.l,x,y); }); mX.beginPath(); mX.arc(cx,cy,20,0,Math.PI*2); mX.fillStyle='rgba(0,201,232,0.15)'; mX.fill(); mX.beginPath(); mX.arc(cx,cy,12,0,Math.PI*2); mX.fillStyle='#00c9e8'; mX.fill(); mX.fillStyle=isDark?'#07090f':'#fff'; mX.font='bold 9px Space Mono,monospace'; mX.textAlign='center'; mX.textBaseline='middle'; mX.fillText('H₂O',cx,cy); requestAnimationFrame(drawMol); }
+drawMol();
+
+function ctr(el,t,d=1400){let s=null;function f(ts){if(!s)s=ts;const p=Math.min((ts-s)/d,1);el.textContent=Math.round(p*t);if(p<1)requestAnimationFrame(f);}requestAnimationFrame(f);}
+
+// DATA STORE
+const SK='phero-students', PASS='guru123', MODS_KEY='phero-custom-mods';
+function getAll(){ try{return JSON.parse(localStorage.getItem(SK)||'{}')}catch{return{}} }
+function saveAll(d){ localStorage.setItem(SK,JSON.stringify(d)); }
+function getMe(uid){ const a=getAll(); return a[uid]||{xp:0,quizScores:[],moduleDone:[],calcCount:0,correctCount:0,simUsed:false,titrDone:false}; }
+function saveMe(uid,d){ const a=getAll(); a[uid]={...d,lastSeen:Date.now()}; saveAll(a); }
+function uid(){ return 'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function getCustomMods(){ try{return JSON.parse(localStorage.getItem(MODS_KEY)||'[]')}catch{return[]} }
+function saveCustomMods(arr){ localStorage.setItem(MODS_KEY, JSON.stringify(arr)); }
+
+// SESSION
+let CU = null;
+const AVLIST=['🦊','🐼','🐸','🦁','🐯','🦋','🐬','🦄','🐉','🤖','👾','🧪','⚗️','🔬','🌟','🎯','🧬','🔭'];
+const NICKS=['ElektronPro','KimiKeren','AsidBase','NaOH_Fan','pH_Hunter','MoleMaster','ProtonRider','BufferKing','TitrasiAce','H2OHero','IonStorm','ReaksiKu'];
+let selAv=AVLIST[0];
+
+// FIX: selectRole — properly show/hide forms
+function selectRole(role){
+  document.getElementById('card-guru').classList.remove('sel-guru','sel-siswa');
+  document.getElementById('card-siswa').classList.remove('sel-guru','sel-siswa');
+  document.getElementById('card-'+role).classList.add('sel-'+role);
+  document.getElementById('form-guru').style.display='none';
+  document.getElementById('form-siswa').style.display='none';
+  if(role==='guru'){
+    document.getElementById('form-guru').style.display='block';
+  } else {
+    buildSiswaForm();
+    document.getElementById('form-siswa').style.display='block';
+  }
+  setTimeout(()=>{ const lc=document.querySelector('.login-card[style*="block"]'); if(lc) lc.scrollIntoView({behavior:'smooth',block:'nearest'}); },120);
+}
+
+function backRole(){
+  document.getElementById('form-guru').style.display='none';
+  document.getElementById('form-siswa').style.display='none';
+  document.getElementById('card-guru').classList.remove('sel-guru');
+  document.getElementById('card-siswa').classList.remove('sel-siswa');
+}
+
+function buildSiswaForm(){
+  document.getElementById('av-grid').innerHTML=AVLIST.map((a,i)=>`<div class="av-opt ${i===0?'sel':''}" onclick="pickAv('${a}',this)">${a}</div>`).join('');
+  const sh=[...NICKS].sort(()=>Math.random()-.5).slice(0,5);
+  document.getElementById('nick-row').innerHTML=sh.map(n=>`<span class="nick-chip" onclick="document.getElementById('s-nick').value='${n}'">${n}</span>`).join('');
+}
+
+function pickAv(a,el){ selAv=a; document.querySelectorAll('.av-opt').forEach(e=>e.classList.remove('sel')); el.classList.add('sel'); }
+
+function loginGuru(){
+  const nm=document.getElementById('guru-name').value.trim()||'Guru';
+  const pw=document.getElementById('guru-pass').value;
+  if(pw!==PASS){ document.getElementById('guru-pass').style.borderColor='var(--acid)'; setTimeout(()=>document.getElementById('guru-pass').style.borderColor='',1500); toast('❌','Password Salah!','Password default: guru123'); return; }
+  CU={uid:'guru_'+nm,name:nm,avatar:'👨‍🏫',role:'guru',classCode:'SEMUA'};
+  enter();
+}
+
+function loginSiswa(){
+  const nick=document.getElementById('s-nick').value.trim();
+  if(!nick){ toast('⚠️','Isi Nickname!','Nickname tidak boleh kosong.'); return; }
+  const cc=(document.getElementById('s-class').value.trim()||'UMUM').toUpperCase();
+  const all=getAll(); let id=null;
+  for(const [k,v] of Object.entries(all)){ if(v.name===nick&&v.classCode===cc){id=k;break;} }
+  if(!id) id=uid();
+  CU={uid:id,name:nick,avatar:selAv,role:'siswa',classCode:cc};
+  const d=getMe(id); d.name=nick; d.avatar=selAv; d.classCode=cc;
+  saveMe(id,d); enter();
+}
+
+function enter(){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('main-nav').classList.add('vis');
+  document.getElementById('help-fab').classList.add('vis');
+  if(CU.role==='guru'){
+    document.body.classList.add('gmode');
+    document.getElementById('guru-banner').classList.add('vis');
+    document.getElementById('g-banner-nm').textContent=CU.name;
+    document.getElementById('nl-guru').style.display='';
+    document.getElementById('nl-gami').style.display='none';
+    document.getElementById('xp-chip').style.display='none';
+    document.getElementById('perpus-guru-bar').style.display='block';
+  } else {
+    document.getElementById('xp-chip').style.display='flex';
+    document.getElementById('perpus-guru-bar').style.display='none';
+  }
+  navUser(); renderMods(); renderQuiz(); updXP(); initTitr(); renderPerpus();
+  setTimeout(()=>{ ctr(document.getElementById('cnt-mod'),6+getCustomMods().length); ctr(document.getElementById('cnt-soal'),30); ctr(document.getElementById('cnt-sim'),3); },400);
+  if(CU.role==='guru'){ refreshDash(); toast('👨‍🏫','Mode Guru Aktif!','Selamat datang, '+CU.name+'! Gunakan ➕ Tambah Materi untuk menambah konten.'); }
+  else toast('👋','Selamat Datang!',CU.name+'! Klik ❓ untuk panduan navigasi.');
+  if(CU.role==='siswa') setTimeout(()=>document.getElementById('nav-guide').classList.add('open'),1200);
+}
+
+function navUser(){
+  document.getElementById('nav-av').textContent=CU.avatar;
+  document.getElementById('nav-nm').textContent=CU.name;
+  document.getElementById('nav-mode').textContent=CU.role==='guru'?'GURU':'SISWA';
+  document.getElementById('nav-mode').className='mode-tag m-'+CU.role;
+  document.getElementById('p-av').textContent=CU.avatar;
+  document.getElementById('p-nm').textContent=CU.name;
+  document.getElementById('p-rl').textContent=CU.role==='guru'?'👨‍🏫 Mode Guru':'🎓 Mode Siswa · '+CU.classCode;
+  if(CU.role==='siswa'){const d=getMe(CU.uid);document.getElementById('p-stats').innerHTML=`<div class="prof-stat"><div class="prof-val">${d.xp||0}</div><div class="prof-lbl">Total XP</div></div><div class="prof-stat"><div class="prof-val">${(d.moduleDone||[]).length}</div><div class="prof-lbl">Modul Selesai</div></div>`;}
+  else{const all=getAll();document.getElementById('p-stats').innerHTML=`<div class="prof-stat"><div class="prof-val">${Object.keys(all).length}</div><div class="prof-lbl">Total Siswa</div></div><div class="prof-stat"><div class="prof-val">${6+getCustomMods().length}</div><div class="prof-lbl">Modul Aktif</div></div>`;}
+}
+
+function toggleProf(){ document.getElementById('prof-drop').classList.toggle('open'); }
+document.addEventListener('click',e=>{ if(!e.target.closest('#prof-drop')&&!e.target.closest('#u-chip')) document.getElementById('prof-drop').classList.remove('open'); });
+
+function logout(){
+  CU=null; document.body.classList.remove('gmode');
+  document.getElementById('app').style.display='none';
+  document.getElementById('main-nav').classList.remove('vis');
+  document.getElementById('guru-banner').classList.remove('vis');
+  document.getElementById('help-fab').classList.remove('vis');
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('prof-drop').classList.remove('open');
+  document.getElementById('nav-guide').classList.remove('open');
+  document.getElementById('guru-pass').value='';
+  document.getElementById('guru-name').value='';
+  backRole();
+}
+
+function toggleGuide(){ document.getElementById('nav-guide').classList.toggle('open'); }
+function closeGuide(){ document.getElementById('nav-guide').classList.remove('open'); }
+function updateActiveLink(){ const secs=['hero','modul','skala-ph','simulator','quiz','gamifikasi','guru-dash']; const links=document.querySelectorAll('.nav-links a'); let cur=''; secs.forEach(id=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<=100)cur=id;}); links.forEach(a=>{a.classList.remove('active-link');if(a.getAttribute('href')==='#'+cur)a.classList.add('active-link');}); }
+window.addEventListener('scroll',updateActiveLink);
+
+// LEVELS & XP
+const LEVELS=[{name:'Murid Kimia',icon:'🧪',th:0,nx:100},{name:'Asisten Lab',icon:'🔬',th:100,nx:300},{name:'Ahli Kimia',icon:'⚗️',th:300,nx:600},{name:'Profesor',icon:'🎓',th:600,nx:Infinity}];
+function lvFor(xp){for(let i=LEVELS.length-1;i>=0;i--)if(xp>=LEVELS[i].th)return LEVELS[i];return LEVELS[0];}
+function myXP(){return CU&&CU.role==='siswa'?(getMe(CU.uid).xp||0):0;}
+function earnXP(n){ if(!CU||CU.role==='guru')return; const d=getMe(CU.uid); const ox=d.xp||0; const ol=lvFor(ox); d.xp=ox+n; saveMe(CU.uid,d); const nl=lvFor(d.xp); updXP(); if(nl.name!==ol.name) toast(nl.icon,'🎉 Level Up!','Kamu sekarang '+nl.name+'!'); }
+function updXP(){
+  if(!CU||CU.role==='guru')return;
+  const xp=myXP(); const lv=lvFor(xp); const li=LEVELS.indexOf(lv);
+  const nx=lv.nx===Infinity?lv.th+500:lv.nx;
+  const pct=Math.min(100,((xp-lv.th)/(nx-lv.th))*100);
+  document.getElementById('nav-xp').textContent=xp+' XP';
+  document.getElementById('lv-av').textContent=lv.icon;
+  document.getElementById('lv-name').textContent=lv.name;
+  document.getElementById('lv-sub').textContent='Level '+(li+1);
+  document.getElementById('xp-fill').style.width=pct+'%';
+  document.getElementById('xp-cur').textContent=xp+' XP';
+  document.getElementById('xp-nxt').textContent=(lv.nx===Infinity?'∞':lv.nx)+' XP';
+  document.getElementById('xp-tot').textContent=xp;
+  updBadges();
+}
+
+const BADGES=[
+  {ic:'🔰',nm:'Pemula',desc:'Mulai perjalanan belajarmu',c:d=>d.xp>=10},
+  {ic:'🧪',nm:'Lab Starter',desc:'Gunakan simulator',c:d=>d.simUsed},
+  {ic:'📐',nm:'Kalkulator Pro',desc:'Hitung pH 5 kali',c:d=>(d.calcCount||0)>=5},
+  {ic:'🎯',nm:'Quiz Master',desc:'Jawab 10 soal benar',c:d=>(d.correctCount||0)>=10},
+  {ic:'⚗️',nm:'Ahli Titrasi',desc:'Selesaikan titrasi',c:d=>d.titrDone},
+  {ic:'🏆',nm:'Profesor',desc:'Capai 600 XP',c:d=>d.xp>=600},
+];
+function updBadges(){ const g=document.getElementById('badges-grid'); if(!g||!CU||CU.role==='guru')return; const d=getMe(CU.uid); g.innerHTML=BADGES.map(b=>{const u=b.c(d);return`<div class="badge-card ${u?'unlocked':'locked'}"><div class="b-icon">${b.ic}</div><div><div class="b-name">${b.nm}</div><div class="b-desc">${b.desc}</div></div></div>`;}).join(''); }
+
+function toast(ic,title,msg){ document.getElementById('t-ic').textContent=ic; document.getElementById('t-title').textContent=title; document.getElementById('t-msg').textContent=msg; const t=document.getElementById('toast'); t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3200); }
+
+// MODULES DATA (built-in)
+const MODS_BASE=[
+  {ic:'⚡',title:'Teori Asam-Basa',num:'01',desc:'Arrhenius, Brønsted-Lowry, dan Lewis — tiga teori fundamental.',cc:'#ff4444',diff:'easy',xp:20,links:[],
+  body:`<h4>1. Teori Arrhenius</h4><p>Asam melepaskan ion H⁺, basa melepaskan ion OH⁻ dalam air.</p><div class="fbox-m">HCl → H⁺ + Cl⁻<br>NaOH → Na⁺ + OH⁻</div><h4>2. Teori Brønsted-Lowry</h4><p><b>Asam</b> = donor proton (H⁺). <b>Basa</b> = akseptor proton.</p><div class="fbox-m">CH₃COOH + H₂O ⇌ CH₃COO⁻ + H₃O⁺</div><div class="ibox-m">💡 Air bersifat amfoter — bisa jadi asam sekaligus basa!</div><h4>3. Teori Lewis</h4><p>Asam = akseptor pasangan elektron. Basa = donor pasangan elektron.</p><div class="fbox-m">BF₃ + NH₃ → F₃B—NH₃</div>`},
+  {ic:'📊',title:'Skala pH & pOH',num:'02',desc:'Ukuran keasaman dan kebasaan larutan dengan skala logaritmik.',cc:'#00c9e8',diff:'easy',xp:20,links:[],
+  body:`<h4>Definisi pH</h4><p>pH adalah ukuran konsentrasi ion H⁺ menggunakan skala logaritmik negatif (0–14).</p><div class="fbox-m">pH = −log[H⁺]<br>pOH = −log[OH⁻]<br>pH + pOH = 14 (pada 25°C)</div><div class="ibox-m">⚠️ Perbedaan 1 satuan pH = perbedaan konsentrasi H⁺ sebesar <b>10 kali lipat!</b></div><h4>Contoh</h4><div class="fbox-m">HCl 0.01M: [H⁺]=10⁻² → pH=2</div>`},
+  {ic:'⚗️',title:'Asam & Basa Kuat',num:'03',desc:'Ionisasi sempurna dan cara menghitung pH asam serta basa kuat.',cc:'#ffd600',diff:'medium',xp:30,links:[],
+  body:`<h4>Asam Kuat</h4><p>Terionisasi 100% dalam air. Contoh: HCl, HBr, HI, HNO₃, H₂SO₄, HClO₄.</p><div class="fbox-m">pH = −log[Asam Kuat]</div><h4>Basa Kuat</h4><p>Terionisasi sempurna. Contoh: NaOH, KOH, Ca(OH)₂, Ba(OH)₂.</p><div class="fbox-m">pOH = −log[Basa Kuat]<br>pH = 14 − pOH</div><div class="ibox-m">💡 Ca(OH)₂ menghasilkan 2× ion OH⁻ per molekul!</div>`},
+  {ic:'🔬',title:'Asam & Basa Lemah',num:'04',desc:'Ionisasi sebagian, konstanta Ka/Kb, dan derajat ionisasi.',cc:'#22c55e',diff:'medium',xp:30,links:[],
+  body:`<h4>Asam Lemah</h4><p>Terionisasi sebagian. Ditandai konstanta Ka yang kecil.</p><div class="fbox-m">HA ⇌ H⁺ + A⁻<br>Ka = [H⁺][A⁻] / [HA]<br>[H⁺] = √(Ka × C)</div><h4>Contoh: Asam Asetat</h4><div class="fbox-m">Ka=1.8×10⁻⁵, C=0.1M<br>[H⁺]=√(1.8×10⁻⁵×0.1)=1.34×10⁻³<br>pH=2.87</div><div class="ibox-m">📌 Makin kecil Ka → makin lemah asam → makin tinggi pH.</div>`},
+  {ic:'🧫',title:'Larutan Buffer',num:'05',desc:'Buffer, cara kerja, dan persamaan Henderson-Hasselbalch.',cc:'#ff6d00',diff:'hard',xp:40,links:[],
+  body:`<h4>Apa itu Buffer?</h4><p>Larutan yang mempertahankan pH relatif konstan meskipun ditambah sedikit asam atau basa.</p><div class="fbox-m">pH = pKa + log([A⁻]/[HA])<br>Henderson-Hasselbalch</div><h4>Buffer Biologis</h4><div class="ibox-m">🩸 Darah: buffer karbonat pH 7.35–7.45<br>🧬 Sel: buffer fosfat pH ≈ 7<br>⚠️ Keluar dari rentang = asidosis / alkalosis!</div>`},
+  {ic:'🎯',title:'Titrasi Asam-Basa',num:'06',desc:'Prinsip titrasi, kurva titrasi, dan titik ekivalen.',cc:'#d500f9',diff:'hard',xp:40,links:[],
+  body:`<h4>Prinsip Titrasi</h4><p>Teknik untuk menentukan konsentrasi larutan dengan mereaksikannya dengan larutan standar yang diketahui konsentrasinya.</p><div class="fbox-m">Titik ekivalen: mol asam = mol basa<br>Ma × Va = Mb × Vb</div><h4>Indikator Umum</h4><div class="ibox-m">• Fenolftalein: tidak berwarna (asam) → merah muda (basa), pH 8.2–10<br>• Metil Oranye: merah (asam) → kuning (basa), pH 3.1–4.4</div><div class="ibox-m">⚗️ Coba simulasi titrasi di menu Simulator!</div>`},
+];
+
+function getAllMods(){ return [...MODS_BASE, ...getCustomMods()]; }
+
+function renderMods(){
+  const g=document.getElementById('modules-grid');
+  const allMods=getAllMods();
+  let html=allMods.map((m,i)=>{
+    const d=CU&&CU.role==='siswa'?getMe(CU.uid):null;
+    const done=d&&(d.moduleDone||[]).includes(i);
+    const gStat=CU&&CU.role==='guru'?`<div class="guru-mod-stat">${cntModStudents(i)} siswa selesai ${i>=6?'<span style="color:var(--neutral)">[Custom]</span>':''}</div>`:'';
+    const delBtn=CU&&CU.role==='guru'&&i>=6?`<button onclick="event.stopPropagation();delMod(${i-6})" style="margin-top:8px;background:rgba(255,68,68,0.1);border:1px solid rgba(255,68,68,0.2);color:#ff4444;padding:3px 10px;border-radius:6px;font-size:11px;cursor:pointer;width:100%">🗑️ Hapus Modul</button>`:'';
+    return`<div class="mod-card" style="--cc:${m.cc}" onclick="openMod(${i})">
+      <div class="mod-num">Modul ${m.num||String(i+1).padStart(2,'0')} ${done?'✅':''}</div>
+      <div class="mod-ico">${m.ic}</div>
+      <div class="mod-title">${m.title}</div>
+      <div class="mod-desc">${m.desc}</div>
+      <div class="mod-prog"><div class="mod-prog-fill" style="width:${done?100:0}%"></div></div>
+      <div class="mod-meta"><span class="mod-xp">+${m.xp||20} XP</span><span class="diff d-${m.diff||'med'}">${m.diff||'med'}</span></div>
+      ${gStat}${delBtn}
+    </div>`;
+  }).join('');
+  // Add "+" card for guru
+  if(CU&&CU.role==='guru'){
+    html+=`<div class="mod-card-add" onclick="openAddMat()"><div class="add-icon">➕</div><div class="add-txt">Tambah Materi Baru</div><div style="font-size:11px;color:var(--text3);font-family:'Space Mono',monospace">Klik untuk menambah<br>modul pembelajaran</div></div>`;
+  }
+  g.innerHTML=html;
+}
+
+function delMod(customIdx){
+  if(!confirm('Hapus modul ini?'))return;
+  const arr=getCustomMods(); arr.splice(customIdx,1); saveCustomMods(arr); renderMods(); toast('🗑️','Modul Dihapus','Modul berhasil dihapus.');
+}
+
+function cntModStudents(i){ return Object.values(getAll()).filter(s=>(s.moduleDone||[]).includes(i)).length; }
+
+let curMod=-1;
+function openMod(i){
+  curMod=i;
+  const m=getAllMods()[i];
+  document.getElementById('modal-title').textContent=m.ic+' '+m.title;
+  // Build body + links
+  let bodyHtml=m.body||'<p>Materi belum ditambahkan.</p>';
+  const links=m.links||[];
+  if(links.length){
+    bodyHtml+=`<div class="modal-links"><h4>📎 Referensi & Link</h4>`;
+    links.forEach(lk=>{
+      bodyHtml+=`<a class="modal-link-item" href="${lk.url}" target="_blank" rel="noopener"><span class="link-icon">🔗</span><div><div>${lk.title}</div><div class="link-url">${lk.url}</div></div></a>`;
+    });
+    bodyHtml+=`</div>`;
+  }
+  document.getElementById('modal-body').innerHTML=bodyHtml;
+  // Hide finish btn for guru
+  document.getElementById('modal-finish-btn').style.display=CU&&CU.role==='guru'?'none':'block';
+  document.getElementById('modal-ov').classList.add('open');
+  if(CU&&CU.role==='siswa') earnXP(5);
+}
+
+function finishMod(){
+  if(CU&&CU.role==='siswa'&&curMod>=0){
+    const d=getMe(CU.uid);
+    if(!(d.moduleDone||[]).includes(curMod)){d.moduleDone=[...(d.moduleDone||[]),curMod];d.xp=(d.xp||0)+20;saveMe(CU.uid,d);updXP();toast('✅','Modul Selesai!','+20 XP didapat!');}
+    renderMods();
+  }
+  closeModal();
+}
+function closeModal(){ document.getElementById('modal-ov').classList.remove('open'); }
+document.getElementById('modal-ov').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+// ═══ GURU: ADD MATERIAL ═══
+const ACCENT_COLORS=['#ff4444','#ff6d00','#ffd600','#22c55e','#00c9e8','#7c3aed','#d500f9','#f59e0b','#ec4899','#06b6d4'];
+let selColor=ACCENT_COLORS[0], selDiff='med', editLinks=[];
+
+function openAddMat(){
+  // Reset form
+  document.getElementById('mat-title-inp').value='';
+  document.getElementById('mat-icon-inp').value='📘';
+  document.getElementById('mat-desc-inp').value='';
+  document.getElementById('mat-body-inp').value='';
+  document.getElementById('link-title-inp').value='';
+  document.getElementById('link-url-inp').value='';
+  document.getElementById('add-mat-title').textContent='➕ Tambah Materi Baru';
+  editLinks=[];
+  renderLinkListEdit();
+  selColor=ACCENT_COLORS[0];
+  selDiff='med';
+  // Auto set next num
+  const allMods=getAllMods();
+  document.getElementById('mat-num-inp').value=String(allMods.length+1).padStart(2,'0');
+  // Build color picker
+  document.getElementById('color-picks').innerHTML=ACCENT_COLORS.map((c,i)=>`<div class="cpick ${i===0?'sel':''}" style="background:${c}" onclick="pickColor('${c}',this)" title="${c}"></div>`).join('');
+  // Set diff
+  document.querySelectorAll('.dpick').forEach(b=>b.className='dpick');
+  document.querySelector('.dpick:nth-child(2)').classList.add('sel-med');
+  document.getElementById('add-mat-ov').classList.add('open');
+}
+
+function closeAddMat(){ document.getElementById('add-mat-ov').classList.remove('open'); }
+document.getElementById('add-mat-ov').addEventListener('click',function(e){if(e.target===this)closeAddMat();});
+
+function pickColor(c,el){ selColor=c; document.querySelectorAll('.cpick').forEach(x=>x.classList.remove('sel')); el.classList.add('sel'); }
+
+function setDiff(d,el){
+  selDiff=d;
+  document.querySelectorAll('.dpick').forEach(b=>{ b.classList.remove('sel-easy','sel-med','sel-hard'); });
+  el.classList.add('sel-'+d);
+}
+
+function addLinkEntry(){
+  const t=document.getElementById('link-title-inp').value.trim();
+  const u=document.getElementById('link-url-inp').value.trim();
+  if(!t||!u){ toast('⚠️','Isi Semua Field!','Judul dan URL link wajib diisi.'); return; }
+  if(!u.startsWith('http')){ toast('⚠️','URL Tidak Valid','URL harus diawali https:// atau http://'); return; }
+  editLinks.push({title:t,url:u});
+  document.getElementById('link-title-inp').value='';
+  document.getElementById('link-url-inp').value='';
+  renderLinkListEdit();
+  toast('🔗','Link Ditambahkan!',`"${t}" berhasil ditambahkan.`);
+}
+
+function removeLinkEntry(i){ editLinks.splice(i,1); renderLinkListEdit(); }
+
+function renderLinkListEdit(){
+  document.getElementById('link-list-edit').innerHTML=editLinks.map((lk,i)=>`
+    <div class="link-edit-item">
+      <span class="le-title">🔗 ${lk.title}</span>
+      <span class="le-url">${lk.url}</span>
+      <button class="btn-rm-link" onclick="removeLinkEntry(${i})">✕ Hapus</button>
+    </div>`).join('');
+}
+
+function saveMat(){
+  const title=document.getElementById('mat-title-inp').value.trim();
+  const desc=document.getElementById('mat-desc-inp').value.trim();
+  const body=document.getElementById('mat-body-inp').value.trim();
+  const icon=document.getElementById('mat-icon-inp').value.trim()||'📘';
+  const num=document.getElementById('mat-num-inp').value.trim();
+  if(!title||!desc||!body){ toast('⚠️','Data Tidak Lengkap','Judul, deskripsi, dan isi materi wajib diisi.'); return; }
+  // Convert plain text body to HTML paragraphs if no tags
+  let finalBody=body;
+  if(!body.includes('<')){ finalBody=body.split('\n\n').map(p=>`<p>${p.replace(/\n/g,'<br>')}</p>`).join(''); }
+  const newMod={
+    ic:icon, title, num:num||String(getAllMods().length+1).padStart(2,'0'),
+    desc, cc:selColor, diff:selDiff, xp:selDiff==='easy'?20:selDiff==='med'?30:40,
+    body:finalBody, links:[...editLinks], isCustom:true
+  };
+  const arr=getCustomMods(); arr.push(newMod); saveCustomMods(arr);
+  renderMods(); closeAddMat();
+  toast('✅','Materi Disimpan!',`"${title}" berhasil ditambahkan ke modul.`);
+}
+
+// PH SCALE
+const PHD={0:{t:'Asam Sangat Kuat',c:'#ff1744',d:'Konsentrasi H⁺ = 1 M. Sangat korosif.',e:['🔋 Asam baterai','⚗️ HCl pekat']},1:{t:'Asam Kuat',c:'#ff3d00',d:'pH 1, sangat asam.',e:['🧴 Asam lambung','🔬 HCl encer']},2:{t:'Asam Kuat',c:'#ff6d00',d:'Sangat asam, korosif.',e:['🍋 Jus lemon','🍷 Cuka']},3:{t:'Asam',c:'#ff9100',d:'Asam, terasa asam.',e:['🍊 Jus jeruk','🥤 Soda']},4:{t:'Sedikit Asam',c:'#ffab00',d:'Masih asam, aman dikonsumsi.',e:['🍅 Tomat','☕ Kopi']},5:{t:'Sedikit Asam',c:'#ffd600',d:'Hampir netral.',e:['🌧️ Air hujan','🍌 Pisang']},6:{t:'Sedikit Asam',c:'#c6ff00',d:'Mendekati netral.',e:['🥛 Susu','🫧 Air ludah']},7:{t:'Netral',c:'#00e5ff',d:'Air murni 25°C.',e:['💧 Air murni','🧴 Air destilasi']},8:{t:'Sedikit Basa',c:'#00bcd4',d:'Sedikit basa.',e:['🌊 Air laut','💊 Baking soda']},9:{t:'Basa',c:'#2979ff',d:'Basa, terasa licin.',e:['🧼 Sabun tangan','🫧 Pasta gigi']},10:{t:'Basa',c:'#651fff',d:'Cukup basa.',e:['🧽 Detergen','🪣 Pembersih']},11:{t:'Basa Kuat',c:'#8e24aa',d:'Berbahaya bagi kulit.',e:['🧴 Amonia']},12:{t:'Basa Kuat',c:'#ad1457',d:'Menyebabkan luka bakar.',e:['🧹 Sodium hipoklorit']},13:{t:'Basa Sangat Kuat',c:'#c62828',d:'Sangat korosif.',e:['⚗️ NaOH 1M']},14:{t:'Basa Sangat Kuat',c:'#d500f9',d:'[OH⁻]=1M. Sangat korosif.',e:['⚗️ NaOH 1M','🔬 KOH pekat']}};
+
+function updPH(ph){ const r=Math.round(Math.max(0,Math.min(14,ph))); const d=PHD[r]; document.getElementById('ph-num').textContent=r; document.getElementById('ph-num').style.color=d.c; document.getElementById('ph-title').textContent=d.t; document.getElementById('ph-desc').textContent=d.d; document.getElementById('ph-tags').innerHTML=d.e.map(e=>`<span class="ph-tag">${e}</span>`).join(''); const info=document.getElementById('ph-info'); info.style.borderColor=d.c+'44'; info.style.boxShadow=`0 0 28px ${d.c}18`; }
+const bpb=document.getElementById('big-ph-bar'); const bpp=document.getElementById('big-ptr');
+function hPH(e){const r=bpb.getBoundingClientRect();const cx=e.touches?e.touches[0].clientX:e.clientX;const p=Math.max(0,Math.min(1,(cx-r.left)/r.width));bpp.style.left=(p*100)+'%';updPH(p*14);}
+bpb.addEventListener('click',hPH); bpb.addEventListener('mousemove',e=>{if(e.buttons===1)hPH(e);}); bpb.addEventListener('touchmove',hPH,{passive:true});
+updPH(7);
+document.getElementById('mini-bar').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();const p=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));document.getElementById('mini-ind').style.left=(p*100)+'%';});
+
+// SIM TABS
+document.querySelectorAll('.tab').forEach(b=>{b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('act'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('act'));b.classList.add('act');document.getElementById('panel-'+b.dataset.tab).classList.add('act');if(b.dataset.tab==='titr'){if(CU&&CU.role==='siswa'){const d=getMe(CU.uid);d.simUsed=true;saveMe(CU.uid,d);}initTitr();}});});
+document.getElementById('ct').addEventListener('change',function(){document.getElementById('ka-grp').style.display=(this.value==='al'||this.value==='bl')?'block':'none';});
+
+// PH CALCULATOR
+function calcPH(){
+  const type=document.getElementById('ct').value; const C=parseFloat(document.getElementById('cc').value); const Ka=parseFloat(document.getElementById('cka').value)||0;
+  if(isNaN(C)||C<=0){alert('Masukkan konsentrasi yang valid!');return;}
+  let pH,steps='',col='#00c9e8';
+  if(type==='ak'){pH=-Math.log10(C);col='#ff4444';steps=`[H⁺] = ${C.toExponential(2)} M\npH = −log(${C.toExponential(2)})\npH = ${pH.toFixed(2)}`;}
+  else if(type==='bk'){const pOH=-Math.log10(C);pH=14-pOH;col='#7c3aed';steps=`[OH⁻] = ${C.toExponential(2)} M\npOH = ${pOH.toFixed(2)}\npH = 14 − ${pOH.toFixed(2)} = ${pH.toFixed(2)}`;}
+  else if(type==='al'){if(!Ka){alert('Masukkan nilai Ka!');return;}const H=Math.sqrt(Ka*C);pH=-Math.log10(H);col='#ff6d00';steps=`[H⁺] = √(Ka×C) = √(${Ka.toExponential(2)}×${C})\n= ${H.toExponential(3)} M\npH = ${pH.toFixed(2)}`;}
+  else{if(!Ka){alert('Masukkan nilai Kb!');return;}const OH=Math.sqrt(Ka*C);const pOH=-Math.log10(OH);pH=14-pOH;col='#7c3aed';steps=`[OH⁻] = ${OH.toExponential(3)} M\npOH = ${pOH.toFixed(2)}\npH = ${pH.toFixed(2)}`;}
+  if(CU&&CU.role==='siswa'){const d=getMe(CU.uid);d.calcCount=(d.calcCount||0)+1;d.xp=(d.xp||0)+5;saveMe(CU.uid,d);updXP();}
+  document.getElementById('cr-ph').textContent=pH.toFixed(2); document.getElementById('cr-ph').style.color=col;
+  document.getElementById('cr-steps').innerHTML=steps.split('\n').map(s=>`<div class="res-step">${s}</div>`).join('');
+  document.getElementById('cr').classList.add('show');
+  const v=document.getElementById('ph-vis');
+  v.style.background=`linear-gradient(135deg,${col}18,${col}0a)`;v.style.borderColor=col+'33';
+  v.innerHTML=`<div style="font-family:'Syne',sans-serif;font-size:52px;font-weight:800;color:${col}">${pH.toFixed(2)}</div><div style="font-size:13px;color:var(--text2);margin-top:4px">${pH<7?'🔴 Asam':pH>7?'🔵 Basa':'⚪ Netral'}</div>`;
+  toast('🧮','pH Dihitung!',`Hasil: pH = ${pH.toFixed(2)}`);
+}
+
+function calcBuf(){
+  const Ka=parseFloat(document.getElementById('ba').value); const ha=parseFloat(document.getElementById('bha').value); const a=parseFloat(document.getElementById('ba2').value);
+  if(!ha||!a||ha<=0||a<=0){alert('Masukkan konsentrasi yang valid!');return;}
+  const pKa=-Math.log10(Ka); const pH=pKa+Math.log10(a/ha);
+  document.getElementById('br-ph').textContent=pH.toFixed(2); document.getElementById('br-ph').style.color=pH<7?'#ff4444':pH>7?'#7c3aed':'#00c9e8';
+  document.getElementById('br-steps').innerHTML=`<div class="res-step">pKa = −log(${Ka.toExponential(2)}) = ${pKa.toFixed(2)}</div><div class="res-step">log([A⁻]/[HA]) = ${Math.log10(a/ha).toFixed(3)}</div><div class="res-step">pH = ${pKa.toFixed(2)} + (${Math.log10(a/ha).toFixed(3)}) = ${pH.toFixed(2)}</div>`;
+  document.getElementById('br').classList.add('show');
+  if(CU&&CU.role==='siswa') earnXP(5);
+}
+
+// TITRATION
+let TS={run:false,vol:0,int:null,data:[],at:'hcl',Ca:.1,Va:25,Cb:.1,ind:'pp'};
+function initTitr(){drawFlask(0,7);drawChart();}
+function getCol(ph,ind){if(ind==='pp'){if(ph<8.2)return[255,255,230,1];if(ph<10)return[255,180,210,.85];return[220,0,120,.9];}else if(ind==='mo'){if(ph<3.1)return[255,60,60,.9];if(ph<4.4)return[255,150,0,.8];return[255,220,0,.75];}else{if(ph<6)return[255,220,0,.8];if(ph<7.6)return[0,200,150,.8];return[0,120,255,.8];}}
+function tPH(vol){const{Ca,Va,Cb,at}=TS;const ma=Ca*Va/1000;const mb=Cb*vol/1000;let pH;if(at==='hcl'){if(mb<ma){const ex=ma-mb;pH=-Math.log10(ex/((Va+vol)/1000));}else if(Math.abs(mb-ma)<1e-10){pH=7;}else{const ex=mb-ma;const pOH=-Math.log10(ex/((Va+vol)/1000));pH=14-pOH;}}else{const Ka=1.8e-5;if(mb<ma){const mHA=ma-mb;const mA=mb;if(mA===0)pH=-Math.log10(Math.sqrt(Ka*Ca));else pH=-Math.log10(Ka)+Math.log10(mA/mHA);}else{const ex=mb-ma;const pOH=-Math.log10(ex/((Va+vol)/1000));pH=14-pOH;}}return Math.max(0,Math.min(14,pH||7));}
+function drawFlask(vol,ph){const cv=document.getElementById('titr-canvas');const ctx=cv.getContext('2d');const w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);ctx.fillStyle=isDark?'#0d1221':'#f0f4fc';ctx.fillRect(0,0,w,h);const bx=w/2-9;ctx.fillStyle='rgba(0,201,232,0.12)';ctx.strokeStyle='rgba(0,201,232,0.4)';ctx.lineWidth=1.5;ctx.fillRect(bx,16,18,110);ctx.strokeRect(bx,16,18,110);const bf=Math.max(0,1-vol/60);ctx.fillStyle='rgba(124,58,237,0.65)';ctx.fillRect(bx+2,18,14,106*bf);ctx.beginPath();ctx.moveTo(w/2-3,126);ctx.lineTo(w/2+3,126);ctx.lineTo(w/2+1,152);ctx.lineTo(w/2-1,152);ctx.closePath();ctx.fillStyle='rgba(0,201,232,0.25)';ctx.fill();ctx.stroke();if(TS.run){ctx.beginPath();ctx.arc(w/2,154+(Date.now()%500)/500*16,3.5,0,Math.PI*2);ctx.fillStyle='rgba(124,58,237,0.85)';ctx.fill();}const fx=w/2,fy=300,fr=62;ctx.beginPath();ctx.moveTo(fx-12,168);ctx.lineTo(fx+12,168);ctx.lineTo(fx+fr,fy);ctx.lineTo(fx-fr,fy);ctx.closePath();ctx.fillStyle='rgba(0,201,232,0.06)';ctx.strokeStyle='rgba(0,201,232,0.35)';ctx.lineWidth=1.8;ctx.fill();ctx.stroke();const[r,g,b,a]=getCol(ph,TS.ind);const ll=fy-16-Math.min(vol/80,.68)*76;ctx.beginPath();ctx.moveTo(fx-fr,fy);ctx.lineTo(fx-fr,ll);ctx.quadraticCurveTo(fx,ll-8,fx+fr,ll);ctx.lineTo(fx+fr,fy);ctx.closePath();ctx.fillStyle=`rgba(${r},${g},${b},${a})`;ctx.fill();ctx.fillStyle=isDark?'rgba(255,255,255,0.9)':'rgba(0,0,0,0.8)';ctx.font='bold 13px Space Mono,monospace';ctx.textAlign='center';ctx.fillText(`pH: ${ph.toFixed(2)}`,w/2,fy+24);}
+function drawChart(){const cv=document.getElementById('chart-canvas');const ctx=cv.getContext('2d');const w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);ctx.fillStyle=isDark?'#111827':'#f5f8ff';ctx.fillRect(0,0,w,h);const p=28;ctx.strokeStyle=isDark?'rgba(255,255,255,0.04)':'rgba(0,0,0,0.06)';ctx.lineWidth=1;for(let i=0;i<=14;i+=2){const y=p+(1-i/14)*(h-p*2);ctx.beginPath();ctx.moveTo(p,y);ctx.lineTo(w-p,y);ctx.stroke();ctx.fillStyle='#8899b4';ctx.font='9px Space Mono,monospace';ctx.textAlign='right';ctx.fillText(i,p-3,y+3);}ctx.fillStyle='#8899b4';ctx.font='9px Space Mono,monospace';ctx.textAlign='center';ctx.fillText('Volume NaOH (mL)',w/2,h-3);if(TS.data.length<2)return;const mv=Math.max(50,TS.data[TS.data.length-1].v+5);ctx.beginPath();TS.data.forEach((pt,i)=>{const x=p+(pt.v/mv)*(w-p*2);const y=p+(1-pt.ph/14)*(h-p*2);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.strokeStyle='#00c9e8';ctx.lineWidth=2;ctx.shadowColor='#00c9e8';ctx.shadowBlur=5;ctx.stroke();ctx.shadowBlur=0;}
+function updTitrUI(vol,ph){document.getElementById('t-vol').textContent=vol.toFixed(2)+' mL';document.getElementById('t-ph').textContent=ph.toFixed(2);const eq=(TS.Ca*TS.Va)/TS.Cb;document.getElementById('t-eq').textContent=eq.toFixed(2)+' mL';document.getElementById('t-stat').textContent=Math.abs(vol-eq)<.5?'🎯 Titik Ekivalen!':vol<eq?'⬆️ Sebelum ekivalen':'⬇️ Setelah ekivalen';}
+function startTitr(){TS.Ca=parseFloat(document.getElementById('tac').value)||.1;TS.Va=parseFloat(document.getElementById('tav').value)||25;TS.Cb=parseFloat(document.getElementById('tbc').value)||.1;TS.at=document.getElementById('ta').value;TS.ind=document.getElementById('ti').value;TS.vol=0;TS.data=[];TS.run=true;if(TS.int)clearInterval(TS.int);TS.int=setInterval(()=>{TS.vol+=.3;const ph=tPH(TS.vol);TS.data.push({v:TS.vol,ph});drawFlask(TS.vol,ph);drawChart();updTitrUI(TS.vol,ph);if(TS.vol>=60){clearInterval(TS.int);TS.run=false;if(CU&&CU.role==='siswa'){const d=getMe(CU.uid);d.titrDone=true;d.xp=(d.xp||0)+30;saveMe(CU.uid,d);updXP();}toast('⚗️','Titrasi Selesai!','+30 XP didapat!');}},75);}
+function addDrop(){TS.Ca=parseFloat(document.getElementById('tac').value)||.1;TS.Va=parseFloat(document.getElementById('tav').value)||25;TS.Cb=parseFloat(document.getElementById('tbc').value)||.1;TS.at=document.getElementById('ta').value;TS.ind=document.getElementById('ti').value;TS.vol+=1;const ph=tPH(TS.vol);TS.data.push({v:TS.vol,ph});drawFlask(TS.vol,ph);drawChart();updTitrUI(TS.vol,ph);if(CU&&CU.role==='siswa')earnXP(1);}
+function resetTitr(){if(TS.int)clearInterval(TS.int);TS.vol=0;TS.data=[];TS.run=false;drawFlask(0,7);drawChart();document.getElementById('t-vol').textContent='0.00 mL';document.getElementById('t-ph').textContent='—';document.getElementById('t-stat').textContent='Belum dimulai';}
+
+// QUIZ
+const QD=[
+  {q:'Larutan HCl 0.01 M memiliki pH...',o:['1','2','3','4'],a:1,e:'HCl asam kuat. [H⁺]=0.01=10⁻². pH=−log(10⁻²)=2.'},
+  {q:'Menurut Brønsted-Lowry, asam adalah...',o:['Donor elektron','Akseptor elektron','Donor proton (H⁺)','Akseptor proton (H⁺)'],a:2,e:'Brønsted-Lowry: Asam = donor proton (H⁺), Basa = akseptor proton.'},
+  {q:'Jika pOH larutan = 4, maka pH = ...',o:['4','10','−4','18'],a:1,e:'pH + pOH = 14. Jadi pH = 14 − 4 = 10.'},
+  {q:'Asam asetat (CH₃COOH) adalah...',o:['Asam kuat','Asam lemah','Basa kuat','Basa lemah'],a:1,e:'CH₃COOH asam lemah, Ka = 1.8×10⁻⁵ (kecil).'},
+  {q:'NaOH 0.001 M memiliki pH...',o:['3','11','1','13'],a:1,e:'[OH⁻]=10⁻³, pOH=3, pH=14−3=11.'},
+  {q:'Fenolftalein berubah warna pada rentang pH...',o:['3.1–4.4','6.0–7.6','8.2–10','12–14'],a:2,e:'Fenolftalein: tidak berwarna di bawah pH 8.2, merah muda di pH 8.2–10.'},
+  {q:'Titrasi HCl + NaOH, pH di titik ekivalen adalah...',o:['< 7','= 7','> 7','Tergantung konsentrasi'],a:1,e:'HCl kuat + NaOH kuat → NaCl (netral) + H₂O. pH titik ekivalen = 7.'},
+  {q:'Rumus Henderson-Hasselbalch adalah...',o:['pH=Ka+log([A⁻]/[HA])','pH=pKa+log([A⁻]/[HA])','pH=pKa×log(...)','pH=−pKa+log(...)'],a:1,e:'pH = pKa + log([A⁻]/[HA]).'},
+  {q:'Air bersifat amfoter karena...',o:['Tidak ada ion','Donor & akseptor H⁺ sekaligus','Selalu pH 7','Mengandung oksigen'],a:1,e:'Air bisa donor H⁺ (jadi asam Brønsted-Lowry) dan akseptor H⁺ (jadi basa).'},
+  {q:'Larutan buffer terdiri dari...',o:['Asam kuat + basa kuat','Asam lemah + basa konjugatnya','Garam netral saja','Air + garam'],a:1,e:'Buffer = asam lemah + basa konjugatnya (atau basa lemah + asam konjugatnya).'},
+];
+let qIdx=0,score=0,ans=false,qAns={};
+function renderQuiz(){
+  const w=document.getElementById('quiz-wrap');
+  if(qIdx>=QD.length){
+    const pct=Math.round(score/QD.length*100);
+    w.innerHTML=`<div class="q-fin"><div style="font-size:44px;margin-bottom:14px">🎉</div><div class="fin-sc">${score}/${QD.length}</div><div style="font-size:16px;color:var(--text2);margin:8px 0 4px">Skor: <b style="color:var(--neutral)">${pct}%</b></div><div style="font-size:14px;color:var(--text2);margin-bottom:20px">XP didapat: <b style="color:var(--neutral)">${score*10} XP</b></div><button class="btn-p" onclick="restartQ()">Ulangi Quiz</button></div>`;
+    if(CU&&CU.role==='siswa'){const d=getMe(CU.uid);d.xp=(d.xp||0)+score*10;d.quizScores=[...(d.quizScores||[]),{score,total:QD.length,pct,date:Date.now()}];saveMe(CU.uid,d);updXP();saveQAna();}
+    return;
+  }
+  const q=QD[qIdx]; ans=false;
+  w.innerHTML=`<div class="q-head"><div class="q-num">${qIdx+1} / ${QD.length}</div><div class="q-prog"><div class="q-prog-fill" style="width:${(qIdx/QD.length)*100}%"></div></div><div class="q-sc">⚡ ${score} benar</div></div><div class="q-q">${q.q}</div><div class="q-opts">${q.o.map((o,i)=>`<button class="q-opt" onclick="selOpt(${i})" id="qo-${i}"><div class="opt-l">${'ABCD'[i]}</div>${o}</button>`).join('')}</div><div class="q-exp" id="q-exp">💡 ${q.e}</div><button class="q-next" id="q-next" onclick="nextQ()">Pertanyaan Berikutnya →</button>`;
+}
+function selOpt(i){
+  if(ans)return; ans=true; const q=QD[qIdx];
+  document.querySelectorAll('.q-opt').forEach(o=>o.setAttribute('disabled',''));
+  if(!qAns[qIdx])qAns[qIdx]={c:0,w:0};
+  if(i===q.a){document.getElementById('qo-'+i).classList.add('ok');score++;qAns[qIdx].c++;if(CU&&CU.role==='siswa'){const d=getMe(CU.uid);d.correctCount=(d.correctCount||0)+1;saveMe(CU.uid,d);}toast('✅','Benar!','Jawaban tepat! +10 XP');}
+  else{document.getElementById('qo-'+i).classList.add('no');document.getElementById('qo-'+q.a).classList.add('ok');qAns[qIdx].w++;toast('❌','Salah','Baca penjelasannya ya!');}
+  document.getElementById('q-exp').classList.add('show');
+  document.getElementById('q-next').classList.add('show');
+}
+function saveQAna(){const ex=JSON.parse(localStorage.getItem('phero-qana')||'{}');Object.keys(qAns).forEach(k=>{if(!ex[k])ex[k]={c:0,w:0};ex[k].c+=qAns[k].c||0;ex[k].w+=qAns[k].w||0;});localStorage.setItem('phero-qana',JSON.stringify(ex));}
+function nextQ(){qIdx++;renderQuiz();}
+function restartQ(){qIdx=0;score=0;qAns={};renderQuiz();}
+
+// GURU DASHBOARD
+function refreshDash(){
+  const all=getAll(); const entries=Object.entries(all);
+  document.getElementById('d-total').textContent=entries.length;
+  document.getElementById('d-updated').textContent='Update: '+new Date().toLocaleTimeString('id-ID');
+  if(!entries.length){document.getElementById('d-avg').textContent='—';document.getElementById('d-xp').textContent='0';document.getElementById('stu-body').innerHTML=`<tr><td colspan="9" style="text-align:center;color:var(--text2);padding:36px;font-size:13px">Belum ada siswa yang masuk ke sistem.</td></tr>`;document.getElementById('quiz-ana').innerHTML='<div style="color:var(--text2);font-size:13px;padding:16px 0">Belum ada data.</div>';return;}
+  let totalXP=0,totalPct=0,sc=0;
+  document.getElementById('stu-body').innerHTML=entries.map(([uid,d],i)=>{
+    const xp=d.xp||0;totalXP+=xp;const lv=lvFor(xp);
+    const ss=d.quizScores||[];const ls=ss.length?ss[ss.length-1]:null;const pct=ls?ls.pct:null;
+    if(pct!==null){totalPct+=pct;sc++;}
+    const pc=pct!==null?pct+'%':'—';const pcls=pct===null?'':pct>=80?'sc-hi':pct>=50?'sc-md':'sc-lo';
+    return`<tr><td style="color:var(--text2);font-family:'Space Mono',monospace;font-size:11px">${i+1}</td><td style="font-size:18px">${d.avatar||'👤'}</td><td><b>${d.name||'?'}</b></td><td style="font-family:'Space Mono',monospace;font-size:11px;color:var(--text2)">${d.classCode||'UMUM'}</td><td style="color:var(--neutral);font-family:'Space Mono',monospace">${xp}</td><td>${lv.icon} <span style="font-size:12px">${lv.name}</span></td><td style="font-family:'Space Mono',monospace;font-size:12px">${d.correctCount||0}</td><td><span class="sc-pill ${pcls}">${pc}</span></td><td style="font-family:'Space Mono',monospace;font-size:12px">${(d.moduleDone||[]).length}/6</td></tr>`;
+  }).join('');
+  document.getElementById('d-avg').textContent=sc?Math.round(totalPct/sc)+'%':'—';
+  document.getElementById('d-xp').textContent=totalXP;
+  const ana=JSON.parse(localStorage.getItem('phero-qana')||'{}');
+  document.getElementById('quiz-ana').innerHTML=QD.length?QD.map((q,i)=>{const s=ana[i]||{c:0,w:0};const tot=s.c+s.w;const pct=tot?Math.round(s.c/tot*100):0;const bc=pct>=70?'#22c55e':pct>=40?'#ffd600':'#ff4444';return`<div class="qm-item"><div class="qm-q">${i+1}. ${q.q.slice(0,58)}${q.q.length>58?'...':''}</div><div style="display:flex;align-items:center;gap:12px;flex-shrink:0"><div style="width:90px;height:5px;background:var(--border);border-radius:3px;overflow:hidden"><div style="width:${pct}%;height:100%;background:${bc};border-radius:3px"></div></div><div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--text2);white-space:nowrap">${pct}% (${tot})</div></div></div>`;}).join(''):'<div style="color:var(--text2);font-size:13px">Belum ada data quiz.</div>';
+  navUser();
+}
+function exportCSV(){
+  const all=getAll();
+  const rows=[['Nickname','Kelas','XP','Level','Skor Terakhir','Modul Selesai','Soal Benar']];
+  Object.values(all).forEach(d=>{const xp=d.xp||0;const lv=lvFor(xp);const ss=d.quizScores||[];const ls=ss.length?ss[ss.length-1]:null;rows.push([d.name||'?',d.classCode||'?',xp,lv.name,ls?ls.pct+'%':'—',(d.moduleDone||[]).length,d.correctCount||0]);});
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent('\uFEFF'+rows.map(r=>r.join(',')).join('\n'));a.download='phero-'+new Date().toLocaleDateString('id-ID').replace(/\//g,'-')+'.csv';a.click();
+  toast('📥','Export Berhasil!','File CSV sudah terunduh.');
+}
+function resetStudents(){if(!confirm('⚠️ Yakin reset SEMUA data siswa?'))return;localStorage.removeItem(SK);localStorage.removeItem('phero-qana');refreshDash();toast('🗑️','Data Direset','Semua data siswa dihapus.');}
+
+// ═══ RPP ═══
+const RPP_KEY = 'phero-rpp-list';
+function getRPPList(){ try{return JSON.parse(localStorage.getItem(RPP_KEY)||'[]')}catch{return[]} }
+function saveRPPList(arr){ localStorage.setItem(RPP_KEY,JSON.stringify(arr)); }
+
+let tujuanList = [];
+let activeRPPTab = 'form';
+
+function openRPP(){
+  tujuanList = [];
+  renderTujuanList();
+  document.getElementById('rpp-ov').classList.add('open');
+  switchRPPTab('form', null);
+  renderSavedRPP();
+}
+function closeRPP(){ document.getElementById('rpp-ov').classList.remove('open'); }
+document.getElementById('rpp-ov').addEventListener('click', function(e){ if(e.target===this) closeRPP(); });
+
+function switchRPPTab(tab, el){
+  activeRPPTab = tab;
+  document.querySelectorAll('.rpp-tab').forEach(b=>b.classList.remove('act'));
+  document.querySelectorAll('.rpp-panel').forEach(p=>p.classList.remove('act'));
+  document.getElementById('rpp-panel-'+tab).classList.add('act');
+  if(el) el.classList.add('act');
+  else {
+    // find by tab name
+    document.querySelectorAll('.rpp-tab').forEach(b=>{
+      if(b.textContent.toLowerCase().includes(tab==='form'?'buat':tab==='saved'?'tersimpan':'preview')) b.classList.add('act');
+    });
+  }
+  if(tab==='saved') renderSavedRPP();
+}
+
+function addTujuan(){
+  const v = document.getElementById('tp-inp').value.trim();
+  if(!v){ toast('⚠️','Kosong!','Isi tujuan pembelajaran dulu.'); return; }
+  tujuanList.push(v);
+  document.getElementById('tp-inp').value='';
+  renderTujuanList();
+}
+
+function removeTujuan(i){ tujuanList.splice(i,1); renderTujuanList(); }
+
+function renderTujuanList(){
+  document.getElementById('tujuan-list').innerHTML = tujuanList.map((t,i)=>`
+    <div class="tp-row">
+      <div class="tp-num">${i+1}</div>
+      <div class="fc" style="padding:9px 14px;font-size:13px;background:var(--bg3);border:1.5px solid var(--border);border-radius:10px;flex:1;line-height:1.5">${t}</div>
+      <button class="btn-rm-tp" onclick="removeTujuan(${i})">✕</button>
+    </div>`).join('');
+}
+
+function getRPPData(){
+  const penilaianEl = document.getElementById('rpp-penilaian');
+  const penilaian = [...penilaianEl.options].filter(o=>o.selected).map(o=>o.value);
+  return {
+    sekolah: document.getElementById('rpp-sekolah').value.trim(),
+    mapel: document.getElementById('rpp-mapel').value.trim(),
+    kelas: document.getElementById('rpp-kelas').value.trim(),
+    waktu: document.getElementById('rpp-waktu').value.trim(),
+    topik: document.getElementById('rpp-topik').value.trim(),
+    pertemuan: document.getElementById('rpp-pertemuan').value.trim(),
+    tahun: document.getElementById('rpp-tahun').value.trim(),
+    kd: document.getElementById('rpp-kd').value.trim(),
+    ipk: document.getElementById('rpp-ipk').value.trim(),
+    tujuan: [...tujuanList],
+    model: document.getElementById('rpp-model').value,
+    pendekatan: document.getElementById('rpp-pendekatan').value,
+    materi: document.getElementById('rpp-materi').value.trim(),
+    prasyarat: document.getElementById('rpp-prasyarat').value.trim(),
+    pendahuluan: document.getElementById('rpp-pendahuluan').value.trim(),
+    inti: document.getElementById('rpp-inti').value.trim(),
+    penutup: document.getElementById('rpp-penutup').value.trim(),
+    penilaian,
+    media: document.getElementById('rpp-media').value.trim(),
+    sumber: document.getElementById('rpp-sumber').value.trim(),
+    catatan: document.getElementById('rpp-catatan').value.trim(),
+    createdAt: Date.now()
+  };
+}
+
+function saveRPP(){
+  const d = getRPPData();
+  if(!d.topik){ toast('⚠️','Topik kosong!','Isi judul/topik pembelajaran dulu.'); return; }
+  if(!d.tujuan.length){ toast('⚠️','Tujuan kosong!','Tambahkan minimal 1 tujuan pembelajaran.'); return; }
+  const list = getRPPList();
+  list.unshift({...d, id:'rpp_'+Date.now()});
+  saveRPPList(list);
+  toast('✅','RPP Disimpan!',`"${d.topik}" berhasil disimpan.`);
+  renderSavedRPP();
+  switchRPPTab('saved', null);
+}
+
+function previewRPP(){
+  const d = getRPPData();
+  buildRPPPreview(d);
+  switchRPPTab('preview', null);
+}
+
+function buildRPPPreview(d){
+  const toLines = str => str ? str.split('\n').filter(s=>s.trim()).map(s=>`<li>${s.replace(/^[-•·]\s*/,'').trim()}</li>`).join('') : '<li style="color:var(--text3)">—</li>';
+  const toP = str => str ? `<p>${str.replace(/\n/g,'<br>')}</p>` : '<p style="color:var(--text3)">—</p>';
+  document.getElementById('rpp-preview-content').innerHTML = `
+    <div style="text-align:center;margin-bottom:20px;padding-bottom:16px;border-bottom:2px solid var(--border)">
+      <div style="font-size:11px;color:var(--text2);font-family:'Space Mono',monospace;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px">RENCANA PELAKSANAAN PEMBELAJARAN</div>
+      <h2 style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--guru);margin-bottom:4px">${d.topik||'—'}</h2>
+      <div style="font-size:13px;color:var(--text2)">${d.sekolah||'—'}</div>
+    </div>
+    <div class="meta-grid">
+      <div class="meta-item"><span>Mata Pelajaran</span><b>${d.mapel||'—'}</b></div>
+      <div class="meta-item"><span>Kelas / Semester</span><b>${d.kelas||'—'}</b></div>
+      <div class="meta-item"><span>Alokasi Waktu</span><b>${d.waktu||'—'}</b></div>
+      <div class="meta-item"><span>Pertemuan ke-</span><b>${d.pertemuan||'—'}</b></div>
+      <div class="meta-item"><span>Tahun Pelajaran</span><b>${d.tahun||'—'}</b></div>
+      <div class="meta-item"><span>Model</span><b>${d.model||'—'}</b></div>
+    </div>
+    <h3>A. Kompetensi Dasar</h3>${toP(d.kd)}
+    <h3>B. Indikator Pencapaian Kompetensi</h3><ul>${toLines(d.ipk)}</ul>
+    <h3>C. Tujuan Pembelajaran</h3>
+    ${d.tujuan.length ? `<ol>${d.tujuan.map(t=>`<li>${t}</li>`).join('')}</ol>` : '<p style="color:var(--text3)">—</p>'}
+    <h3>D. Materi Pembelajaran</h3>
+    <p><b>Materi Pokok:</b> ${d.materi||'—'}</p>
+    <p><b>Prasyarat:</b> ${d.prasyarat||'—'}</p>
+    <p><b>Pendekatan:</b> ${d.pendekatan||'—'}</p>
+    <h3>E. Langkah-Langkah Pembelajaran</h3>
+    <p><b>🔵 Pendahuluan:</b></p><ul>${toLines(d.pendahuluan)}</ul>
+    <p><b>🟢 Kegiatan Inti:</b></p><ul>${toLines(d.inti)}</ul>
+    <p><b>🔴 Penutup:</b></p><ul>${toLines(d.penutup)}</ul>
+    <h3>F. Penilaian & Sumber Belajar</h3>
+    <p><b>Teknik Penilaian:</b> ${d.penilaian.join(', ')||'—'}</p>
+    <p><b>Media / Alat:</b></p><ul>${toLines(d.media)}</ul>
+    <p><b>Sumber Belajar:</b></p><ul>${toLines(d.sumber)}</ul>
+    ${d.catatan?`<h3>G. Catatan Guru</h3><p style="font-style:italic">${d.catatan}</p>`:''}
+    <div style="margin-top:20px;padding-top:14px;border-top:1px solid var(--border);font-size:11px;color:var(--text3);font-family:'Space Mono',monospace;text-align:right">Dibuat dengan pHero · ${new Date().toLocaleDateString('id-ID',{year:'numeric',month:'long',day:'numeric'})}</div>
+  `;
+}
+
+function renderSavedRPP(){
+  const list = getRPPList();
+  const wrap = document.getElementById('rpp-saved-list-wrap');
+  if(!list.length){
+    wrap.innerHTML='<div style="color:var(--text2);font-size:13px;text-align:center;padding:32px;font-family:Space Mono,monospace">Belum ada RPP tersimpan.<br><br><button class="btn-guru" onclick="switchRPPTab(\'form\',null)" style="margin-top:8px">➕ Buat RPP Sekarang</button></div>';
+    return;
+  }
+  wrap.innerHTML=`<div style="font-size:12px;color:var(--text2);margin-bottom:12px;font-family:'Space Mono',monospace">${list.length} RPP tersimpan</div>`+
+  list.map((rpp,i)=>`
+    <div class="rpp-saved-item">
+      <div class="rsi-ico">📋</div>
+      <div class="rsi-info">
+        <div class="rsi-title">${rpp.topik||'Tanpa Judul'}</div>
+        <div class="rsi-meta">${rpp.kelas||'—'} · ${rpp.mapel||'—'} · ${rpp.waktu||'—'} · ${new Date(rpp.createdAt).toLocaleDateString('id-ID')}</div>
+        ${rpp.tujuan&&rpp.tujuan.length?`<div style="font-size:11px;color:var(--text3);margin-top:3px">${rpp.tujuan.length} tujuan pembelajaran</div>`:''}
+      </div>
+      <div class="rsi-actions">
+        <button class="btn-view-rpp" onclick="viewSavedRPP(${i})">👁️ Lihat</button>
+        <button class="btn-del-rpp" onclick="deleteSavedRPP(${i})">🗑️</button>
+      </div>
+    </div>`).join('');
+}
+
+function viewSavedRPP(i){
+  const rpp = getRPPList()[i];
+  buildRPPPreview(rpp);
+  switchRPPTab('preview', null);
+}
+
+function deleteSavedRPP(i){
+  if(!confirm('Hapus RPP ini?')) return;
+  const list = getRPPList(); list.splice(i,1); saveRPPList(list);
+  renderSavedRPP(); toast('🗑️','RPP Dihapus','RPP berhasil dihapus.');
+}
+
+function printRPP(){
+  const content = document.getElementById('rpp-preview-content').innerHTML;
+  const win = window.open('','_blank');
+  win.document.write(`<!DOCTYPE html><html><head><title>RPP — pHero</title>
+  <style>body{font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;color:#1a2340;padding:32px;max-width:800px;margin:0 auto;line-height:1.7}
+  h2{font-size:20px;font-weight:800;color:#d97706;margin-bottom:4px}h3{font-size:14px;font-weight:700;margin:16px 0 8px;padding-bottom:4px;border-bottom:1px solid #ddd}
+  ul,ol{padding-left:20px;margin:6px 0}li{margin-bottom:3px}.meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+  .meta-item{border:1px solid #ddd;border-radius:8px;padding:8px 10px}.meta-item span{font-size:10px;color:#888;font-family:monospace;text-transform:uppercase;display:block}
+  .meta-item b{font-size:13px}@media print{body{padding:16px}}</style></head>
+  <body>${content}</body></html>`);
+  win.document.close();
+  win.focus();
+  setTimeout(()=>win.print(), 500);
+}
+
+// ═══ PERPUSTAKAAN ═══
+const PERPUS_KEY = 'phero-perpustakaan';
+function getPerpusList(){ try{return JSON.parse(localStorage.getItem(PERPUS_KEY)||'[]')}catch{return[]} }
+function savePerpusList(arr){ localStorage.setItem(PERPUS_KEY, JSON.stringify(arr)); }
+
+const TYPE_META = {
+  artikel: {icon:'📄', label:'Artikel'},
+  video:   {icon:'🎬', label:'Video'},
+  link:    {icon:'🔗', label:'Link'},
+  pdf:     {icon:'📑', label:'Dokumen'},
+  catatan: {icon:'📝', label:'Catatan'},
+  latihan: {icon:'✏️', label:'Latihan'},
+};
+const PERPUS_COLORS = ['#6366f1','#00c9e8','#22c55e','#f59e0b','#ff4444','#d500f9','#ff6d00','#06b6d4'];
+let selPerpusColor = PERPUS_COLORS[0];
+let perpusFilterKat = 'semua';
+let perpusSearchQ = '';
+
+function openAddPerpus(){
+  document.getElementById('pb-title').value = '';
+  document.getElementById('pb-desc').value = '';
+  document.getElementById('pb-url').value = '';
+  document.getElementById('pb-content').value = '';
+  document.getElementById('pb-yt-preview').style.display = 'none';
+  selPerpusColor = PERPUS_COLORS[0];
+  buildPerpusColorPicker();
+  updatePerpusTypeIcon();
+  document.getElementById('perpus-add-ov').classList.add('open');
+}
+function closeAddPerpus(){ document.getElementById('perpus-add-ov').classList.remove('open'); }
+document.getElementById('perpus-add-ov').addEventListener('click', function(e){ if(e.target===this) closeAddPerpus(); });
+
+function buildPerpusColorPicker(){
+  document.getElementById('pb-color-picks').innerHTML = PERPUS_COLORS.map((c,i)=>
+    `<div class="cpick ${i===0?'sel':''}" style="background:${c}" onclick="selPerpusColor='${c}';document.querySelectorAll('#pb-color-picks .cpick').forEach(x=>x.classList.remove('sel'));this.classList.add('sel')" title="${c}"></div>`
+  ).join('');
+}
+
+function updatePerpusTypeIcon(){
+  const type = document.getElementById('pb-type').value;
+  const hasUrl = ['video','link','pdf'].includes(type);
+  const hasContent = ['artikel','catatan','latihan'].includes(type);
+  document.getElementById('pb-url-wrap').style.display = hasUrl ? 'block' : 'none';
+  document.getElementById('pb-content-wrap').style.display = hasContent ? 'block' : 'none';
+  if(type === 'video'){
+    document.getElementById('pb-url-label').textContent = 'URL YouTube *';
+    document.getElementById('pb-url').placeholder = 'https://youtube.com/watch?v=... atau https://youtu.be/...';
+    document.getElementById('pb-url').oninput = previewYT;
+  } else if(type === 'pdf'){
+    document.getElementById('pb-url-label').textContent = 'URL Dokumen / PDF *';
+    document.getElementById('pb-url').placeholder = 'https://drive.google.com/... atau link PDF lainnya';
+    document.getElementById('pb-url').oninput = null;
+  } else {
+    document.getElementById('pb-url-label').textContent = 'URL / Link *';
+    document.getElementById('pb-url').placeholder = 'https://...';
+    document.getElementById('pb-url').oninput = null;
+  }
+  document.getElementById('pb-yt-preview').style.display = 'none';
+}
+
+function getYTID(url){
+  const m = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+
+function previewYT(){
+  const url = document.getElementById('pb-url').value;
+  const id = getYTID(url);
+  const wrap = document.getElementById('pb-yt-preview');
+  const img = document.getElementById('pb-yt-img');
+  if(id){
+    img.src = `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
+    img.style.display = 'block';
+    wrap.style.display = 'block';
+  } else {
+    wrap.style.display = 'none';
+  }
+}
+
+function savePerpusItem(){
+  const type = document.getElementById('pb-type').value;
+  const title = document.getElementById('pb-title').value.trim();
+  const desc = document.getElementById('pb-desc').value.trim();
+  const url = document.getElementById('pb-url').value.trim();
+  const content = document.getElementById('pb-content').value.trim();
+  const kategori = document.getElementById('pb-kategori').value;
+  const kelas = document.getElementById('pb-kelas').value;
+  const hasUrl = ['video','link','pdf'].includes(type);
+  const hasContent = ['artikel','catatan','latihan'].includes(type);
+  if(!title){ toast('⚠️','Judul kosong!','Isi judul bahan belajar.'); return; }
+  if(!desc){ toast('⚠️','Deskripsi kosong!','Isi deskripsi singkat.'); return; }
+  if(hasUrl && !url){ toast('⚠️','URL kosong!','Masukkan URL yang valid.'); return; }
+  if(hasContent && !content){ toast('⚠️','Konten kosong!','Tulis isi konten.'); return; }
+  const ytId = type === 'video' ? getYTID(url) : null;
+  const item = {
+    id: 'pb_'+Date.now(), type, title, desc, url: hasUrl?url:'',
+    content: hasContent?content:'', kategori, kelas,
+    color: selPerpusColor, ytId,
+    addedBy: CU.name, addedAt: Date.now()
+  };
+  const list = getPerpusList();
+  list.unshift(item);
+  savePerpusList(list);
+  closeAddPerpus();
+  renderPerpus();
+  toast('📖','Ditambahkan!',`"${title}" berhasil masuk ke perpustakaan.`);
+}
+
+function deletePerpusItem(id){
+  if(!confirm('Hapus item ini dari perpustakaan?')) return;
+  savePerpusList(getPerpusList().filter(p=>p.id!==id));
+  renderPerpus();
+  toast('🗑️','Dihapus','Item berhasil dihapus dari perpustakaan.');
+}
+
+function filterPerpus(){
+  perpusSearchQ = (document.getElementById('perpus-search')||{value:''}).value.toLowerCase();
+  renderPerpus();
+}
+
+function setPerpusFilter(kat, el){
+  perpusFilterKat = kat;
+  document.querySelectorAll('.pf-btn').forEach(b=>b.classList.remove('act'));
+  el.classList.add('act');
+  renderPerpus();
+}
+
+function renderPerpus(){
+  const all = getPerpusList();
+  // Build filter buttons
+  const kats = ['semua', ...new Set(all.map(p=>p.kategori))];
+  const filterEl = document.getElementById('perpus-filters');
+  if(filterEl){
+    filterEl.innerHTML = kats.map(k=>
+      `<button class="pf-btn ${perpusFilterKat===k?'act':''}" onclick="setPerpusFilter('${k}',this)">${k==='semua'?'🗂️ Semua':k}</button>`
+    ).join('');
+  }
+  // Filter
+  let items = all;
+  if(perpusFilterKat !== 'semua') items = items.filter(p=>p.kategori===perpusFilterKat);
+  if(perpusSearchQ) items = items.filter(p=>(p.title+p.desc+p.kategori).toLowerCase().includes(perpusSearchQ));
+  const grid = document.getElementById('perpus-grid');
+  const empty = document.getElementById('perpus-empty');
+  if(!items.length){
+    grid.innerHTML='';
+    empty.style.display='block';
+    document.getElementById('perpus-empty-msg').textContent = all.length
+      ? 'Tidak ada hasil untuk pencarian ini.'
+      : CU&&CU.role==='guru' ? 'Klik "📖 Tambah ke Perpustakaan" untuk menambah bahan belajar.' : 'Guru belum menambahkan bahan belajar.';
+    return;
+  }
+  empty.style.display='none';
+  const isGuru = CU && CU.role === 'guru';
+  grid.innerHTML = items.map(p=>{
+    const m = TYPE_META[p.type]||{icon:'📄',label:'Lainnya'};
+    const thumb = p.ytId
+      ? `<div class="pb-card-thumb" style="padding:0;background:#000;position:relative"><img src="https://img.youtube.com/vi/${p.ytId}/hqdefault.jpg" style="width:100%;height:100%;object-fit:cover;opacity:.85"><div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;height:40px;background:rgba(255,0,0,.9);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px">▶</div></div>`
+      : `<div class="pb-card-thumb" style="background:${p.color}18;border-bottom:1px solid ${p.color}22"><div style="font-size:48px">${m.icon}</div></div>`;
+    const guruBtns = isGuru ? `<div class="pb-guru-actions"><button class="pb-btn-edit" onclick="event.stopPropagation();toast('💡','Tip','Edit: hapus dulu lalu buat ulang.')">✏️ Edit</button><button class="pb-btn-del" onclick="event.stopPropagation();deletePerpusItem('${p.id}')">🗑️ Hapus</button></div>` : '';
+    return `<div class="pb-card" style="--pbc:${p.color}" onclick="openPerpusRead('${p.id}')">
+      ${thumb}
+      <div class="pb-card-body">
+        <div class="pb-type-badge">${m.icon} ${m.label}</div>
+        <div class="pb-title">${p.title}</div>
+        <div class="pb-desc">${p.desc}</div>
+        <div class="pb-footer">
+          <span class="pb-kategori">📂 ${p.kategori}</span>
+          <span class="pb-kelas-tag">${p.kelas==='semua'?'Semua Kelas':p.kelas}</span>
+        </div>
+        ${guruBtns}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openPerpusRead(id){
+  const p = getPerpusList().find(x=>x.id===id);
+  if(!p) return;
+  const m = TYPE_META[p.type]||{icon:'📄',label:'Lainnya'};
+  document.getElementById('pr-title').textContent = m.icon+' '+p.title;
+  document.getElementById('pr-meta').textContent = `📂 ${p.kategori}  ·  ${p.kelas==='semua'?'Semua Kelas':p.kelas}  ·  Ditambahkan: ${new Date(p.addedAt).toLocaleDateString('id-ID')}`;
+  let bodyHtml = `<p style="font-size:14px;color:var(--text2);line-height:1.8;margin-bottom:16px">${p.desc}</p>`;
+  if(p.type === 'video' && p.ytId){
+    bodyHtml += `<iframe class="yt-frame" src="https://www.youtube.com/embed/${p.ytId}" allowfullscreen></iframe>`;
+    if(p.content) bodyHtml += `<p>${p.content}</p>`;
+  } else if(p.type === 'link' || p.type === 'pdf'){
+    bodyHtml += `<div class="ibox-m" style="margin-bottom:14px">🔗 Klik tombol di bawah untuk membuka ${p.type==='pdf'?'dokumen':'tautan'}.</div>`;
+  } else if(p.type === 'artikel' || p.type === 'catatan'){
+    if(p.content) bodyHtml += p.content.split('\n\n').map(par=>`<p>${par.replace(/\n/g,'<br>')}</p>`).join('');
+  } else if(p.type === 'latihan'){
+    bodyHtml += renderLatihan(p.content);
+  }
+  document.getElementById('pr-body').innerHTML = bodyHtml;
+  // Actions
+  let acts = '';
+  if(p.url) acts += `<a href="${p.url}" target="_blank" rel="noopener" class="btn-p" style="text-decoration:none;flex:1;text-align:center">${p.type==='video'?'▶ Tonton di YouTube':p.type==='pdf'?'📑 Buka Dokumen':'🔗 Buka Tautan'}</a>`;
+  acts += `<button class="btn-o" style="flex:1" onclick="closePerpusRead()">Tutup</button>`;
+  document.getElementById('pr-actions').innerHTML = acts;
+  document.getElementById('perpus-read-ov').classList.add('open');
+  // XP for siswa
+  if(CU && CU.role==='siswa') earnXP(3);
+}
+
+function renderLatihan(raw){
+  if(!raw) return '<p style="color:var(--text2)">Tidak ada soal.</p>';
+  const lines = raw.split('\n').filter(l=>l.trim());
+  let html = '';
+  let soalBuf = [];
+  lines.forEach(line=>{
+    if(/^\d+\./.test(line.trim())){
+      if(soalBuf.length) html += buildSoalCard(soalBuf);
+      soalBuf = [line];
+    } else {
+      soalBuf.push(line);
+    }
+  });
+  if(soalBuf.length) html += buildSoalCard(soalBuf);
+  return html || `<div style="white-space:pre-wrap;font-size:13px;color:var(--text2);line-height:1.8">${raw}</div>`;
+}
+
+function buildSoalCard(lines){
+  const q = lines[0].replace(/^\d+\.\s*/,'');
+  const opts = lines.slice(1).filter(l=>/^[A-Ea-e][\.\)]/.test(l.trim()));
+  if(!opts.length) return `<div class="soal-item"><div class="soal-q">${lines[0]}</div></div>`;
+  const uid_s = 'soal_'+Math.random().toString(36).slice(2,7);
+  return `<div class="soal-item" id="${uid_s}">
+    <div class="soal-q">${q}</div>
+    <div class="soal-opts">${opts.map((o,i)=>`<button class="soal-opt" onclick="checkSoal('${uid_s}',${i},${opts.length})">${o.trim()}</button>`).join('')}</div>
+  </div>`;
+}
+
+function checkSoal(uid_s, idx, total){
+  const card = document.getElementById(uid_s);
+  if(!card) return;
+  const btns = card.querySelectorAll('.soal-opt');
+  btns.forEach(b=>b.disabled=true);
+  btns[idx].classList.add('correct');
+  toast('✅','Jawaban Dicatat!','Diskusikan dengan guru ya!');
+}
+
+function closePerpusRead(){
+  document.getElementById('perpus-read-ov').classList.remove('open');
+}
+document.getElementById('perpus-read-ov').addEventListener('click',function(e){if(e.target===this)closePerpusRead();});
+
+// INIT
+renderQuiz();
+</script>
+</body>
+</html>
